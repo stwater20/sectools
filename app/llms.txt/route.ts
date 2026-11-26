@@ -1,5 +1,7 @@
 import { localizedCategories, localizedTools } from "@/lib/content";
 import { guides } from "@/lib/guides";
+import { workflows } from "@/lib/workflows";
+import { lessons } from "@/lib/learning";
 import { absoluteUrl } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -20,6 +22,16 @@ export function GET() {
 > ${tools.length} free online security and CTF tools that run entirely in the browser. No sign-up, no ads, no tracking, and no input is ever sent to a server. Available in English (${absoluteUrl("/en/")}) and Traditional Chinese (${absoluteUrl("/")}).
 
 Every tool page includes the interactive tool, a how-to guide, use cases and an FAQ. Source code: https://github.com/stwater20/sectools
+
+## Workflows
+
+${workflows.map((workflow) => `- [${workflow.en.title}](${absoluteUrl(`/en/workflows/${workflow.slug}/`)}): ${workflow.en.description} (中文：[${workflow.zh.title}](${absoluteUrl(`/workflows/${workflow.slug}/`)}))`).join("\n")}
+
+## CTF learning path
+
+Original beginner exercises with progressive hints, browser tools, local flag checks and walkthroughs. [Start learning](${absoluteUrl("/en/learn/")}) · [中文](${absoluteUrl("/learn/")})
+
+${lessons.map((lesson) => `- [${lesson.en.title}](${absoluteUrl(`/en/learn/${lesson.slug}/`)}): ${lesson.en.description} (中文：[${lesson.zh.title}](${absoluteUrl(`/learn/${lesson.slug}/`)}))`).join("\n")}
 
 ${sections.join("\n\n")}
 

@@ -20,7 +20,8 @@ const homeStrings = {
     popular: "熱門", newBadge: "NEW", hot: "熱門", unfavorite: "從收藏移除 {0}", addFavorite: "收藏 {0}", open: "開啟工具",
     badge: "{0} 個工具・100% 本機運算", h1a: "免費線上", h1b: "資安工具箱", subtitle: "{0} 個工具，資料只在你的瀏覽器裡運算。",
     lead: "JWT 解碼、Hash 計算、CIDR 換算、CVSS 評分、IOC 擷取⋯⋯資安工程師、SOC 分析師與 CTF 玩家天天用到的工具，不用註冊、沒有廣告，打開就能用。",
-    openWith: "用{0}開啟", searchLabel: "搜尋資安工具", searchPlaceholder: "搜尋工具，例如 JWT、雜湊、CIDR…", local: "本機處理", mostUsed: "大家最常開的工具",
+    openWith: "用{0}開啟", searchLabel: "搜尋資安工具", searchPlaceholder: "搜尋工具，例如 JWT、雜湊、CIDR…", local: "本機處理", mostUsed: "常用工具捷徑",
+    start: "貼上資料，開始分析", browse: "依問題找工具",
     statTools: "免費工具", statBytes: "伺服器收到的資料", statSignup: "註冊與登入", statSignupValue: "免", statCategories: "工具分類",
     toolsKicker: "TOOLS", toolsTitle: "全部工具", toolsHintA: "按 ☆ 把常用工具加入收藏；在任何頁面按", toolsHintB: "都能直接搜尋。",
     filterLabel: "工具分類篩選", all: "全部", favorites: "★ 收藏", recent: "最近使用", count: "個工具", matching: "符合「{0}」", clear: "清除篩選 ×",
@@ -32,7 +33,8 @@ const homeStrings = {
     popular: "Popular", newBadge: "NEW", hot: "POPULAR", unfavorite: "Remove {0} from favorites", addFavorite: "Add {0} to favorites", open: "Open tool",
     badge: "{0} tools · 100% in your browser", h1a: "Free online", h1b: "security toolkit", subtitle: "{0} tools. Your data never leaves your browser.",
     lead: "JWT decoding, hashing, CIDR math, CVSS scoring, IOC extraction and CTF solvers — the tools security engineers, SOC analysts and CTF players reach for every day. No sign-up, no ads, ready when you are.",
-    openWith: "Open in {0}", searchLabel: "Search security tools", searchPlaceholder: "Search tools, e.g. JWT, hash, CIDR…", local: "Runs locally", mostUsed: "Most-used tools",
+    openWith: "Open in {0}", searchLabel: "Search security tools", searchPlaceholder: "Search tools, e.g. JWT, hash, CIDR…", local: "Runs locally", mostUsed: "Everyday shortcuts",
+    start: "Paste data to get started", browse: "Find tools by task",
     statTools: "Free tools", statBytes: "Data sent to servers", statSignup: "Sign-up", statSignupValue: "None", statCategories: "Categories",
     toolsKicker: "TOOLS", toolsTitle: "All tools", toolsHintA: "Star ☆ the tools you use most. Press", toolsHintB: "on any page to search.",
     filterLabel: "Filter by category", all: "All", favorites: "★ Favorites", recent: "Recent", count: "tools", matching: "matching “{0}”", clear: "Clear filters ×",
@@ -70,7 +72,7 @@ function ToolCard({ tool, favorite, locale, strings }: { tool: ToolSummary; favo
   );
 }
 
-export function HomeClient({ tools, categories, locale }: { tools: ToolSummary[]; categories: Array<{ name: string; slug: string }>; locale: Locale }) {
+export function HomeClient({ tools, categories, locale, children }: { tools: ToolSummary[]; categories: Array<{ name: string; slug: string }>; locale: Locale; children?: React.ReactNode }) {
   const strings = homeStrings[locale];
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(allLabel);
@@ -154,8 +156,9 @@ export function HomeClient({ tools, categories, locale }: { tools: ToolSummary[]
 
   return (
     <>
-      <section className="hero">
+      <section className="hero hero--workspace">
         <div className="hero__glow" aria-hidden="true"><span /><span /><span /></div>
+        <div className="container hero__workspace">
         <div className="container hero__inner">
           <a className="hero__badge" href="#tools">
             <i className="pulse-dot" />
@@ -165,6 +168,10 @@ export function HomeClient({ tools, categories, locale }: { tools: ToolSummary[]
           <h1>{strings.h1a}<br /><span className="gradient-text">{strings.h1b}</span></h1>
           <p className="hero__subtitle">{fill(strings.subtitle, tools.length)}</p>
           <p className="hero__lead">{strings.lead}</p>
+          <div className="hero__actions">
+            <a className="button button--primary" href="#smart-paste-input" onClick={() => document.getElementById("smart-paste-input")?.focus()}>{strings.start}</a>
+            <a className="button button--ghost" href="#workflows">{strings.browse}</a>
+          </div>
           <div className="hero-search" role="search">
             <svg className="hero-search__icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
             <label className="sr-only" htmlFor="tool-search">{strings.searchLabel}</label>
@@ -219,14 +226,11 @@ export function HomeClient({ tools, categories, locale }: { tools: ToolSummary[]
               </div>
             </div>
           </div>
-          <dl className="hero__stats">
-            <div><dt>{strings.statTools}</dt><dd>{tools.length}</dd></div>
-            <div><dt>{strings.statBytes}</dt><dd>0 B</dd></div>
-            <div><dt>{strings.statSignup}</dt><dd>{strings.statSignupValue}</dd></div>
-            <div><dt>{strings.statCategories}</dt><dd>{categories.length}</dd></div>
-          </dl>
+        </div>
         </div>
       </section>
+
+      {children}
 
       <section className="tool-library container" id="tools" ref={libraryRef} aria-labelledby="tools-title">
         <div className="section-heading section-heading--center">

@@ -17,7 +17,7 @@ const copy = {
     principles: [
       ["工具輸入不離開瀏覽器", "所有雜湊、解碼、解析與計算都使用 JavaScript 與 Web Crypto API 在你的裝置上完成。工具程式碼不會呼叫 fetch、XHR 或 WebSocket，也沒有後端 API。"],
       ["沒有追蹤、沒有廣告", "網站原始碼不包含 Google Analytics、廣告聯播網、社群像素或第三方字型與 CDN。我們不知道你用了哪個工具，也不想知道。"],
-      ["本機只存最少的偏好設定", "收藏、最近使用與深色模式設定存在你瀏覽器的 localStorage，只記錄工具代號（例如 jwt-decoder），從不保存你輸入的內容或結果。清除瀏覽器資料即可全部移除。"],
+      ["本機只存最少的偏好設定", "收藏與最近使用只記錄工具代號；另儲存深色模式、語系偏好與已完成的 CTF 關卡代號。這些資料都在你的瀏覽器 localStorage，從不保存工具輸入、結果或提交的 Flag。清除瀏覽器資料即可全部移除。"],
       ["原始碼公開、可自行部署", "完整原始碼公開於 GitHub，並以靜態檔案部署。你可以稽核每一行程式，也可以建置後放到公司內網，在完全隔離的環境中使用。"],
     ],
     verifyTitle: "不必相信我們，自己驗證",
@@ -36,7 +36,7 @@ const copy = {
     principles: [
       ["Your input never leaves the browser", "Every hash, decode, parse and calculation runs on your device with JavaScript and the Web Crypto API. The tools never call fetch, XHR or WebSocket, and there is no backend."],
       ["No tracking, no ads", "The source contains no Google Analytics, ad networks, social pixels, third-party fonts or CDNs. We don't know which tools you use, and we don't want to."],
-      ["Minimal local preferences", "Favorites, recent tools and your theme are kept in localStorage as tool IDs (like jwt-decoder) — never your input or results. Clearing browser data removes them."],
+      ["Minimal local preferences", "Local storage keeps favorite and recent tool IDs, theme and language preferences, and completed CTF lesson IDs. It never stores tool inputs, results or submitted flags. Clearing browser data removes these preferences and progress."],
       ["Open source and self-hostable", "The full source is on GitHub and deploys as static files. Audit every line, or build it and host it on an air-gapped internal network."],
     ],
     verifyTitle: "Don't trust us — verify it",

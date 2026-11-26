@@ -6,6 +6,8 @@ import { LocaleProvider } from "@/components/locale";
 import { SiteFooter, SiteHeader } from "@/components/site-shell";
 import { ToolActions } from "@/components/tool-actions";
 import { ToolWorkbench } from "@/components/tool-workbench";
+import { WorkflowLinks } from "@/components/workflow-links";
+import { LearningToolLessons } from "@/components/pages/learning-page";
 import { localizeTool, localizedRelated } from "@/lib/content";
 import { htmlLang, languageAlternates, localePath, ogLocale, type Locale } from "@/lib/i18n";
 import { absoluteUrl, jsonLd, siteName } from "@/lib/site";
@@ -136,6 +138,8 @@ export function ToolPage({ slug, locale }: { slug: string; locale: Locale }) {
             {faqs.map((faq) => <details key={faq.question}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
           </div>
         </section>
+        <LearningToolLessons slug={tool.slug} locale={locale} />
+        <WorkflowLinks locale={locale} toolSlug={tool.slug} />
         {guidesForTool(tool.slug).length > 0 && (
           <section className="container related-tools tool-guides-links" aria-labelledby="tool-guides">
             <div className="section-heading"><div><span className="section-kicker">LEARN MORE</span><h2 id="tool-guides">{strings.guidesForTool}</h2></div></div>

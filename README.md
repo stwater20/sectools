@@ -2,7 +2,7 @@
 
 **🌐 [tools.sectools.tw](https://tools.sectools.tw/)（繁體中文） · [tools.sectools.tw/en](https://tools.sectools.tw/en/)（English）**
 
-51 個免費線上資安與 CTF 工具，全部在瀏覽器本機運算：JWT 解碼／驗簽／偽造、Hash、CIDR、CVSS、IOC、PCAP、RSA 自動求解、Vigenère 破解、LSB 隱寫、QR 解碼、binwalk 式隱藏檔案掃描……免註冊、無廣告、不追蹤，輸入資料不會離開你的電腦。
+61 個免費線上資安與 CTF 工具，全部在瀏覽器本機運算：JWT 解碼／驗簽／偽造、Hash、CIDR、CVSS、IOC、PCAP、RSA 自動求解、Vigenère 破解、LSB 隱寫、QR 解碼、binwalk 式隱藏檔案掃描……免註冊、無廣告、不追蹤，輸入資料不會離開你的電腦。
 
 > **English:** 61 free online security and CTF tools that run entirely in your browser — JWT decode/verify/forge, hashing, CIDR, CVSS, IOC extraction, PCAP summaries, an RSA auto-solver, a Vigenère cracker, LSB steganography, QR decoding and a binwalk-style embedded file scanner, a CyberChef-style recipe chain, AES/DES/RC4, ZIP and PNG repair, EXIF/GPS, audio spectrograms, and PHP/pickle deserialization analysis. No sign-up, no ads, no tracking; your input never leaves your machine. A privacy-first alternative to pasting secrets into online tools, inspired by CyberChef, dCode, RsaCtfTool, Stegsolve and binwalk.
 
@@ -22,10 +22,16 @@
 
 每個工具都有中英文獨立靜態網址（`/<tool>/` 與 `/en/<tool>/`）、SEO metadata、hreflang、結構化資料與安全使用提醒。
 
+## CTF 學習區
+
+`/learn/` 與 `/en/learn/` 提供原創入門路徑：Base64、Caesar／ROT13、JWT Claims、URL＋Base64 多層編碼。每關都有題目、逐步提示、工具帶入、返回題目連結、Flag 驗證與可展開的解題說明。完成進度只存關卡 slug 於本機，不保存提交內容。答案驗證為公開的前端練習，並非競賽評分系統。
+
+教材在 `lib/learning.ts`；新增關卡需補齊中英文內容、有效工具 slug 與對應測試。`/workflows/<slug>/` 另提供編碼辨識、可疑連結、JWT 除錯、檔案初判的情境入口。兩種內容均列入 sitemap、llms.txt 與站內導覽。
+
 ## 網站功能
 
 - **全站快速搜尋**：任何頁面按 `Ctrl/⌘ + K`（或 `/`）開啟搜尋面板，支援中英文、多關鍵字與方向鍵操作。
-- **可分享的篩選網址**：首頁搜尋與分類會同步到網址，例如 `/?q=jwt`、`/?category=ctf`，也作為 Google Sitelinks Search Box 的 `SearchAction`。
+- **可分享的篩選網址**：首頁搜尋與分類會同步到網址，例如 `/?q=jwt`、`/?category=ctf`，保留 `SearchAction` 語意標記（Google 已停止顯示 Sitelinks Search Box）。
 - **分類頁**：`/categories/<slug>/` 為每個分類提供獨立介紹與工具清單，並列入 sitemap。
 - **收藏與最近使用**：首頁卡片與工具頁皆可收藏；造訪工具頁會自動記入最近使用（僅存 slug 於 localStorage）。
 - **深色模式**：預設跟隨系統，可手動切換並記住選擇。

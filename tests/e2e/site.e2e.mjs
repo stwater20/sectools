@@ -8,6 +8,8 @@ import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { guides } from "../../lib/guides.ts";
+import { lessons } from "../../lib/learning.ts";
+import { workflows } from "../../lib/workflows.ts";
 import { toolCatalog } from "../../lib/tool-catalog.ts";
 import { translate } from "../../lib/translate.ts";
 import { encodeWav, synthesizeDtmf } from "../../lib/media-utils.ts";
@@ -28,7 +30,9 @@ await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const B = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH } : {});
 const failures = [];
+const checkFilter = process.env.E2E_FILTER ? new RegExp(process.env.E2E_FILTER) : null;
 async function check(name, fn) {
+  if (checkFilter && !checkFilter.test(name)) return;
   try { await fn(); console.log(`✓ ${name}`); } catch (error) { failures.push(`${name}: ${error.message}`); console.log(`✗ ${name}: ${error.message}`); }
 }
 
@@ -323,10 +327,76 @@ await check("guides index, articles and tool cross-links", async () => {
     await page.locator(`.tool-guides-links a[href="${prefix}/guides/photo-exif-location/"]`).waitFor();
   }
 });
+await check("CTF lessons load real tools, validate flags and retain bilingual progress", async () => {
+  for (const [prefix, locale] of [["", "zh"], ["/en", "en"]]) {
+    await page.goto(`${B}${prefix}/learn/`, { waitUntil: "networkidle" });
+    assert.equal(await page.locator(".lesson-list > li").count(), lessons.length);
+    for (const lesson of lessons) {
+      await page.goto(`${B}${prefix}/learn/${lesson.slug}/`, { waitUntil: "networkidle" });
+      assert.equal(await page.locator("h1").innerText(), lesson[locale].title);
+      assert.equal(await page.locator(".lesson-solution").getAttribute("open"), null);
+      assert.equal(await page.locator(".lesson-hints li").count(), 0);
+      await page.locator(".lesson-hints button").click();
+      assert.equal(await page.locator(".lesson-hints li").count(), 1);
+      await page.locator(".lesson-tools .button--primary").click();
+      await page.waitForURL((url) => url.pathname.replace(/\/$/, "") === `${prefix}/${lesson.tools[0]}`);
+      await page.locator(".handoff-notice").waitFor();
+      assert.equal(await ta(page).inputValue(), lesson.input);
+      if (lesson.slug === "first-base64-flag") { await click(page, "解碼"); await has(page, lesson.flag); }
+      if (lesson.slug === "caesar-rotation") await has(page, lesson.flag);
+      if (lesson.slug === "read-jwt-claims") { await click(page, "安全解碼"); await has(page, lesson.flag); }
+      if (lesson.slug === "layered-encoding") { await click(page, "解碼"); await has(page, decodeURIComponent(lesson.input)); }
+      await page.locator(".lesson-return").click();
+      await page.waitForURL((url) => url.pathname.replace(/\/$/, "") === `${prefix}/learn/${lesson.slug}`);
+      await page.fill("#lesson-flag", "flag{wrong}");
+      await page.locator(".lesson-answer button").click();
+      await page.locator(".lesson-feedback--error").waitFor();
+      await page.fill("#lesson-flag", `  ${lesson.flag}  `);
+      await page.locator(".lesson-answer button").click();
+      await page.locator(".lesson-answer a").waitFor();
+      await page.reload({ waitUntil: "networkidle" });
+      await page.locator(".lesson-answer a").waitFor();
+      if (locale === "en") assert.ok(!cjk.test(await page.locator("main").innerText()));
+    }
+    await page.goto(`${B}${prefix}/learn/`, { waitUntil: "networkidle" });
+    await page.waitForFunction((count) => document.querySelector("progress").value === count, lessons.length);
+  }
+  const stored = JSON.parse(await page.evaluate(() => localStorage.getItem("sectools-learning-v1")));
+  assert.deepEqual(stored.sort(), lessons.map((lesson) => lesson.slug).sort());
+});
+await check("language suggestions preserve page context and explicit choices", async () => {
+  const languageContext = await browser.newContext({ locale: "en-US" });
+  const view = await languageContext.newPage();
+  await view.goto(`${B}/learn/first-base64-flag/`, { waitUntil: "networkidle" });
+  await view.locator(".language-suggestion a").click();
+  await view.waitForURL(`${B}/en/learn/first-base64-flag/`);
+  await view.locator(".lang-switch").click();
+  await view.waitForURL(`${B}/learn/first-base64-flag/`);
+  await view.reload({ waitUntil: "networkidle" });
+  assert.equal(await view.locator(".language-suggestion").count(), 0);
+  await languageContext.close();
+});
+await check("learning and workflow pages expose canonical, reciprocal languages and crawlable links", async () => {
+  const sitemap = await (await page.request.get(`${B}/sitemap.xml`)).text();
+  for (const prefix of ["", "/en"]) {
+    for (const path of ["/learn/", ...lessons.map((lesson) => `/learn/${lesson.slug}/`), ...workflows.map((workflow) => `/workflows/${workflow.slug}/`)]) {
+      await page.goto(`${B}${prefix}${path}`, { waitUntil: "load" });
+      assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), `https://tools.sectools.tw${prefix}${path}`);
+      for (const language of ["en", "zh-Hant-TW", "x-default"]) assert.equal(await page.locator(`link[rel="alternate"][hreflang="${language}"]`).count(), 1);
+      assert.ok(sitemap.includes(`<loc>https://tools.sectools.tw${prefix}${path}</loc>`));
+      for (const href of await page.locator('main a[href^="/"]').evaluateAll((links) => links.map((link) => link.getAttribute("href").split("#")[0]))) {
+        assert.ok(existsSync(join(outDir, href, "index.html")), `broken link ${href}`);
+      }
+    }
+  }
+  assert.ok(sitemap.includes('hreflang="x-default"'));
+  const homeEntry = sitemap.match(/<url>\s*<loc>https:\/\/tools\.sectools\.tw\/<\/loc>[\s\S]*?<\/url>/)[0];
+  assert.ok(!homeEntry.includes("<lastmod>"), "unknown modification dates must be omitted");
+});
 await ctx.close();
 
 // --- No horizontal overflow or runtime errors on any page ---
-const basePages = ["/", "/about/", ...readdirSync(join(outDir, "categories")).map((slug) => `/categories/${slug}/`), ...toolCatalog.map((tool) => `/${tool.slug}/`), "/guides/", ...guides.map((guide) => `/guides/${guide.slug}/`)];
+const basePages = ["/", "/about/", ...readdirSync(join(outDir, "categories")).map((slug) => `/categories/${slug}/`), ...toolCatalog.map((tool) => `/${tool.slug}/`), "/guides/", ...guides.map((guide) => `/guides/${guide.slug}/`), "/learn/", ...lessons.map((lesson) => `/learn/${lesson.slug}/`), ...workflows.map((workflow) => `/workflows/${workflow.slug}/`)];
 const pages = [...basePages, ...basePages.map((path) => `/en${path}`)];
 for (const [width, scheme] of [[320, "light"], [390, "dark"], [768, "light"], [1280, "light"]]) {
   await check(`layout ${width}px ${scheme} (${pages.length} pages)`, async () => {

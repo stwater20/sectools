@@ -7,8 +7,8 @@
 | 項目 | 內容 |
 |---|---|
 | 中英雙語 | 每個頁面都有 `/…` 與 `/en/…` 兩個版本，`<html lang>`、canonical 與 hreflang（zh-Hant-TW / en / x-default）皆正確 |
-| Sitemap | `/sitemap.xml` 含 154 個網址（教學文章帶有實際更新日期），每筆都列出另一語言的對應頁 |
-| 結構化資料 | WebSite + SearchAction、Organization、ItemList、WebApplication、HowTo、BreadcrumbList、FAQPage、CollectionPage |
+| Sitemap | `/sitemap.xml` 依工具、教學、情境頁與學習關卡自動生成；只對有編輯日期的內容輸出 lastmod，中英與 x-default 對應一致 |
+| 結構化資料 | WebSite + SearchAction（語意標記，Google 已停用搜尋框呈現）、Organization、ItemList、WebApplication、HowTo、BreadcrumbList、FAQPage、CollectionPage |
 | 長尾內容 | 每個工具頁都有獨立的介紹、步驟、使用情境與 FAQ（中英各一份） |
 | 教學指南 | `/guides/` 7 篇中英對照長文（CTF 入門、編碼辨識、照片 EXIF 隱私、JWT 檢查清單、AI 模型 pickle 風險、PNG CRC、釣魚網址），TechArticle + FAQPage 結構化資料，並與工具頁雙向連結 |
 | 分享預覽 | 每個工具與教學都有專屬的中英文分享圖（`public/og/`，由 `scripts/og-images.mjs` 產生），首頁使用 `og.jpg`／`og-en.jpg`；Twitter／X summary_large_image |
@@ -53,3 +53,28 @@
 - Google Search Console／Bing Webmaster 的曝光、點擊與排名。
 - Cloudflare 的匿名流量統計（伺服器端，不注入腳本；記得關閉 Web Analytics 自動注入）。
 - GitHub repo 的 Traffic 頁（訪客與來源網站）。
+
+## 本輪改善與驗證方式（2026-11-27）
+
+- 首頁縮短介紹區，桌面上並排呈現智慧貼上；以問題導向的情境入口與 CTF 學習區引導第一次操作。
+- 新增 4 個原創 CTF 關卡及學習首頁，中英共 10 頁。提示按需揭露、解答預設收合、工具可帶入題目並返回提交，完成進度只存本機。
+- 新增 4 個中英情境教學，共 8 頁，從首頁、相關工具頁、sitemap 與 llms.txt 互相連結。
+- 根據瀏覽器或已儲存的語系偏好提供切換提示；不強制重新導向，並保留對應頁面。
+- 不再把建置時間當作所有頁面的更新時間；沒有可靠更新日期的頁面省略 lastmod。
+
+這些是改善曝光與首次使用的假設，尚無流量報表可以證明低使用率的原因或本次的提升幅度。上線當天保存 Search Console 最近 28 天基準，待新內容被收錄後，以相同期間比較：
+
+| 觀察項目 | 判讀與下一步 |
+|---|---|
+| `/learn/`、`/workflows/` 的收錄與曝光 | 未收錄先檢查 URL Inspection、canonical、sitemap 與站內連結；有曝光再看查詢是否符合內容 |
+| 中文／英文查詢的點擊與 CTR | 依語系與頁面分開比較；曝光高點擊低時修改標題與摘要 |
+| 工具頁的自然搜尋點擊 | 比較主題相關頁面，避免把季節性或品牌流量變化誤當改版效果 |
+| 使用體驗 | 邀請新手完成第一關，觀察是否能找到工具、回到題目並提交 Flag |
+
+目前沒有追蹤首次操作率、完成率或回訪率；不能從 Search Console 推算這些數字。本機學習進度不會上傳，亦不作為站方分析資料。
+
+官方參考：
+- [Google 多語系頁面與 hreflang](https://developers.google.com/search/docs/specialty/international/localized-versions)
+- [Google sitemap 與準確的 lastmod](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
+- [Google 已停止顯示 Sitelinks Search Box](https://developers.google.com/search/blog/2024/10/sitelinks-search-box)
+- [picoCTF 官方入口與 CyLab Security Academy 遷移說明](https://picoctf.org/)

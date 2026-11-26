@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { HomeClient } from "@/components/home-client";
+import { WorkflowLinks } from "@/components/workflow-links";
+import { LearningTeaser } from "@/components/pages/learning-page";
 import { SiteFooter, SiteHeader } from "@/components/site-shell";
 import { localizedCategories, localizedTools } from "@/lib/content";
 import { htmlLang, languageAlternates, localePath, ogLocale, type Locale } from "@/lib/i18n";
@@ -69,7 +71,7 @@ const copy = {
     toolsCount: "{0} tools",
     faqTitle: "FAQ",
     faqs: [
-      ["Is it free? Do I need an account?", `Neither. All ${count} tools are free, need no account, and have no ads or usage limits.`],
+      ["Is it free? Do I need an account?", `Yes, it's free. All ${count} tools need no account and have no ads or usage limits.`],
       ["Are the JWTs, passwords or logs I paste uploaded?", "No. Everything runs in your browser and the tools make no network requests. Open the Network panel in DevTools to check for yourself."],
       ["Can I use it offline or on an internal network?", "Yes. Once a tool page loads it works offline. The source is on GitHub, so you can also build it as a static site and host it internally."],
       ["Can I put the results straight into a formal report?", "Use them for triage and cross-checking. For important incidents, keep the original evidence and confirm with your formal verification or forensic process."],
@@ -138,7 +140,10 @@ export function HomePage({ locale }: { locale: Locale }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />
       <SiteHeader locale={locale} path="/" />
       <main id="main">
-        <HomeClient tools={tools.map(toSummary)} categories={categories.map(({ name, slug }) => ({ name, slug }))} locale={locale} />
+        <HomeClient tools={tools.map(toSummary)} categories={categories.map(({ name, slug }) => ({ name, slug }))} locale={locale}>
+          <WorkflowLinks locale={locale} />
+          <LearningTeaser locale={locale} />
+        </HomeClient>
 
         <section className="features" id="privacy" aria-labelledby="features-title">
           <div className="container">

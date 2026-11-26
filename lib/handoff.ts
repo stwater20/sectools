@@ -1,7 +1,7 @@
 // Carries a pasted value or dropped file from the home page to a tool page during client-side navigation.
 // It lives only in this tab's memory: nothing goes into the URL, storage or the network.
 
-export type Handoff = { slug: string; text?: string; file?: File; action?: string };
+export type Handoff = { slug: string; text?: string; file?: File; action?: string; returnPath?: string };
 
 let pending: Handoff | null = null;
 

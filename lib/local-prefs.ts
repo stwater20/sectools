@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 
 export const favoritesKey = "sectools-favorites-v1";
 export const recentKey = "sectools-recent-v1";
+export const learningKey = "sectools-learning-v1";
 const changeEvent = "sectools-prefs-change";
 const empty: string[] = [];
 const cache = new Map<string, { raw: string | null; value: string[] }>();
@@ -56,6 +57,11 @@ export function useFavorites() {
 
 export function useRecent() {
   return useStoredList(recentKey);
+}
+
+export function useLearningProgress() { return useStoredList(learningKey); }
+export function completeLesson(slug: string) {
+  write(learningKey, [...new Set([...read(learningKey), slug])]);
 }
 
 export function toggleFavorite(slug: string) {
