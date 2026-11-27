@@ -306,7 +306,10 @@ for (const [locale, prefix] of [["zh", ""], ["en", "/en"]]) for (const tool of t
 }
 
 await check("countdown resumes the final fraction of a second and corrects background delays", async () => {
-  const view = await ctx.newPage();
+  // Playwright clocks belong to the browser context, even when accessed through page.clock.
+  // Isolate time travel so subsequent handoff and lesson tests retain real timers.
+  const clockContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const view = await clockContext.newPage();
   try {
     await view.clock.install({ time: new Date("2026-11-27T09:00:00") });
     await view.goto(`${B}/countdown-timer/`, { waitUntil: "networkidle" });
@@ -323,7 +326,7 @@ await check("countdown resumes the final fraction of a second and corrects backg
     await view.clock.fastForward(20000);
     assert.equal(await view.locator(".timer-digits").innerText(), "00:00:00");
     assert.match(await view.locator(".timer-status").innerText(), /時間到/);
-  } finally { await view.close(); }
+  } finally { await clockContext.close(); }
 });
 
 // --- Site navigation, search, and preferences ---
@@ -347,6 +350,7 @@ await check("favorites filter", async () => {
   assert.equal(await page.locator(".tool-grid .tool-card").count(), 1);
 });
 await check("'/' focuses the hero search", async () => {
+  await page.goto(B, { waitUntil: "networkidle" });
   await page.locator("body").click({ position: { x: 5, y: 400 } });
   await page.keyboard.press("/");
   assert.equal(await page.evaluate(() => document.activeElement?.id), "tool-search");
