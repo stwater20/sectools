@@ -1,5 +1,6 @@
 // CyberChef-style recipes: a list of byte-to-byte operations run in order, with every intermediate result kept
 // so the UI can show where a chain goes wrong. Recipes (never the input) can be shared through the URL hash.
+import { extendedRecipeOperations } from "./recipe-operations.ts";
 import { compressBytes, decompressBytes, detectCompression, type CompressionFormat } from "./archive-utils.ts";
 import { blockCipherTransform, parseBytes, rc4, type ByteFormat, type CipherAlgorithm, type CipherMode } from "./crypto-utils.ts";
 import { decodeBase, encodeBase, type BaseEncoding } from "./ctf-utils.ts";
@@ -7,7 +8,7 @@ import { decodeEscapedText, type EscapeFormat } from "./tool-utils.ts";
 
 export type RecipeArg = { name: string; label: string; type: "text" | "number" | "select"; options?: Array<[string, string]>; value: string };
 export type RecipeOperation = { id: string; label: string; group: string; args: RecipeArg[]; run: (input: Uint8Array, args: Record<string, string>) => Uint8Array | Promise<Uint8Array> };
-export type RecipeStep = { op: string; args: Record<string, string>; disabled?: boolean };
+export type RecipeStep = { op: string; args: Record<string, string>; disabled?: boolean; breakpoint?: boolean };
 export type StepResult = { output: Uint8Array | null; error: string };
 
 const encoder = new TextEncoder();
@@ -41,7 +42,8 @@ function urlEncodeBytes(bytes: Uint8Array) {
 }
 
 function binaryToBytes(text: string) {
-  const bits = text.replace(/[^01]/g, "");
+  const bits = text.replace(/\s/g, "");
+  if (/[^01]/.test(bits)) throw new Error("Binary input must contain only 0, 1 and whitespace.");
   if (!bits || bits.length % 8) throw new Error("Binary 必須是 8 的倍數個 0／1。 ");
   return Uint8Array.from(bits.match(/.{8}/g)!, (byte) => parseInt(byte, 2));
 }
@@ -54,7 +56,8 @@ function charcodesToBytes(text: string, base: number) {
 }
 
 export const recipeOperations: RecipeOperation[] = [
-  { id: "from-base64", label: "Base64 解碼", group: "編碼", args: [], run: (input) => parseBytes(asText(input), "base64") },
+  ...extendedRecipeOperations,
+  { id: "from-base64", label: "Base64 解碼", group: "編碼", args: [{ name: "removeInvalid", label: "移除非 Base64 字元", type: "select", options: [["false", "false"], ["true", "true"]], value: "false" }], run: (input, args) => parseBytes(args.removeInvalid === "true" ? asText(input).replace(/[^A-Za-z0-9+/=]/g, "") : asText(input), "base64") },
   { id: "to-base64", label: "Base64 編碼", group: "編碼", args: [], run: (input) => {
     let binary = ""; for (const byte of input) binary += String.fromCharCode(byte); return fromText(btoa(binary));
   } },
@@ -106,7 +109,9 @@ export function createStep(id: string): RecipeStep {
 
 /** Run every enabled step in order; the first failure stops the chain and later steps report nothing. */
 export async function runRecipe(input: Uint8Array, steps: RecipeStep[]): Promise<StepResult[]> {
+  if (input.length > 10 * 1024 * 1024 || steps.length > 100) throw new Error("Recipe limit: 10 MB input and 100 steps.");
   const results: StepResult[] = [];
+  let retained = 0;
   let current: Uint8Array | null = input;
   for (const step of steps) {
     if (!current) { results.push({ output: null, error: "" }); continue; }
@@ -115,6 +120,8 @@ export async function runRecipe(input: Uint8Array, steps: RecipeStep[]): Promise
     try {
       if (!operation) throw new Error(`未知的操作：${step.op}`);
       current = await operation.run(current, step.args);
+      retained += current.length;
+      if (current.length > 20 * 1024 * 1024 || retained > 64 * 1024 * 1024) throw new Error("Recipe output exceeds the 20 MB per-step or 64 MB total limit.");
       results.push({ output: current, error: "" });
     } catch (cause) {
       results.push({ output: null, error: cause instanceof Error ? cause.message : "處理失敗。 " });
@@ -125,7 +132,7 @@ export async function runRecipe(input: Uint8Array, steps: RecipeStep[]): Promise
 }
 
 export function encodeRecipe(steps: RecipeStep[]) {
-  const json = JSON.stringify(steps.map((step) => (step.disabled ? step : { op: step.op, args: step.args })));
+  const json = JSON.stringify(steps.map((step) => ({ op: step.op, args: step.args, ...(step.disabled ? { disabled: true } : {}), ...(step.breakpoint ? { breakpoint: true } : {}) })));
   let binary = "";
   for (const byte of encoder.encode(json)) binary += String.fromCharCode(byte);
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -137,11 +144,11 @@ export function decodeRecipe(value: string): RecipeStep[] {
     const binary = atob(value.replace(/-/g, "+").replace(/_/g, "/"));
     const parsed: unknown = JSON.parse(utf8.decode(Uint8Array.from(binary, (character) => character.charCodeAt(0))));
     if (!Array.isArray(parsed)) throw new Error("not a list");
-    return parsed.slice(0, 50).flatMap((item) => {
+    return parsed.slice(0, 100).flatMap((item) => {
       if (!item || typeof item !== "object" || typeof item.op !== "string" || !findOperation(item.op)) return [];
       const step = createStep(item.op);
       for (const name of Object.keys(step.args)) if (typeof item.args?.[name] === "string") step.args[name] = item.args[name];
-      return [{ ...step, ...(item.disabled === true ? { disabled: true } : {}) }];
+      return [{ ...step, ...(item.disabled === true ? { disabled: true } : {}), ...(item.breakpoint === true ? { breakpoint: true } : {}) }];
     });
   } catch {
     throw new Error("分享的 Recipe 格式無效。 ");

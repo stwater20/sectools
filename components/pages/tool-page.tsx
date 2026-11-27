@@ -98,7 +98,7 @@ export function ToolPage({ slug, locale }: { slug: string; locale: Locale }) {
   ];
 
   return (
-    <div className={`page-shell tool-page ${everyday ? "daily-page" : ""}`}>
+    <div className={`page-shell tool-page ${everyday ? "daily-page" : ""} ${slug === "recipe-chain" ? "recipe-page" : ""}`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />
       <SiteHeader compact locale={locale} path={`/${tool.slug}/`} />
       <main id="main">
@@ -124,7 +124,7 @@ export function ToolPage({ slug, locale }: { slug: string; locale: Locale }) {
           </div>
         </section>
         <section className="container workbench-wrap" aria-label={format(strings.workbenchLabel, tool.name)}>
-          <div className="workbench-header"><span>WORKBENCH</span><p>{strings.workbenchMeta}</p></div>
+          <div className="workbench-header"><span>WORKBENCH</span><p>{slug === "recipe-chain" ? (locale === "en" ? "Local processing · Files up to 10 MB · Recipes saved only on request" : "本機運算 · 檔案上限 10 MB · 配方按儲存才保留") : strings.workbenchMeta}</p></div>
           <div className="workbench"><LocaleProvider locale={locale}><HandoffReceiver slug={tool.slug} /><ToolWorkbench slug={tool.slug} /></LocaleProvider></div>
         </section>
         <section className="container tool-guide">

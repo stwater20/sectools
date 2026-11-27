@@ -465,8 +465,8 @@ export const toolsEn: Record<string, ToolCopy> = {
     useCases: ["Find flag text drawn into a CTF audio file's spectrogram.", "Turn phone dial tones back into the keys pressed.", "Quickly check an audio file's dominant frequency and sample rate."],
   },
   "recipe-chain": {
-    description: "Chain Base64, hex, URL, XOR, AES, decompression and more into a CyberChef-style recipe, with every intermediate result shown and a shareable link.",
-    intro: "CTF data often comes in layers: Base64 inside hex, zlib inside Base64, then XOR on top. Like CyberChef, this tool lets you line operations up in order and shows each step's result live, so you can see exactly which layer fails — and save the recipe as a shareable link.",
+    description: "Chain 65 operations for decoding, hashing, text and binary data. Inspect each step, save recipes and work with files locally.",
+    intro: "CTF data often comes in layers: Base64 inside hex, zlib inside Base64, then XOR on top. Arrange operations, inspect intermediate results, pause at breakpoints and save reusable recipes. Import and export JSON, or share steps without including the input.",
     steps: ["Paste your input and add the first operation from the menu or the quick buttons.", "Add more operations and tweak their arguments, watching each step's preview and errors.", "Copy or download the final output, or copy a share link (steps only, never your input)."],
     useCases: ["Peel layered encodings like hex → Base64 → zlib → XOR one step at a time.", "Share your solving steps with teammates as a link.", "Reproduce how malware decodes its configuration."],
   },

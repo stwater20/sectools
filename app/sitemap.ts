@@ -4,6 +4,7 @@ import { absoluteUrl } from "@/lib/site";
 import { guides } from "@/lib/guides";
 import { categories, toolCatalog } from "@/lib/tool-catalog";
 import { workflows } from "@/lib/workflows";
+import { recipePresets } from "@/lib/recipe-presets";
 import { lessons } from "@/lib/learning";
 
 export const dynamic = "force-static";
@@ -20,6 +21,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...lessons.map((lesson) => ({ path: `/learn/${lesson.slug}/`, changeFrequency: "monthly" as const, priority: 0.8, lastModified: lesson.updated })),
     ...guides.map((guide) => ({ path: `/guides/${guide.slug}/`, changeFrequency: "monthly" as const, priority: 0.7, lastModified: guide.updated })),
     ...workflows.map((workflow) => ({ path: `/workflows/${workflow.slug}/`, changeFrequency: "monthly" as const, priority: 0.8, lastModified: workflow.updated })),
+    { path: "/recipes/", changeFrequency: "weekly", priority: 0.9 },
+    ...recipePresets.map((preset) => ({ path: `/recipes/${preset.slug}/`, changeFrequency: "monthly" as const, priority: 0.8 })),
+    { path: "/cyberchef-alternative/", changeFrequency: "monthly", priority: 0.7 },
     { path: "/about/", changeFrequency: "yearly", priority: 0.4 },
   ];
   const locales: Locale[] = ["zh", "en"];

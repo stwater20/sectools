@@ -1,6 +1,7 @@
 import { localizedCategories, localizedTools } from "@/lib/content";
 import { guides } from "@/lib/guides";
 import { workflows } from "@/lib/workflows";
+import { recipePresets } from "@/lib/recipe-presets";
 import { lessons } from "@/lib/learning";
 import { absoluteUrl } from "@/lib/site";
 
@@ -22,6 +23,12 @@ export function GET() {
 > ${tools.length} free online security, CTF and everyday tools that run entirely in the browser. No sign-up; tool code computes locally without uploading input. The hosted domain separately loads advertising and analytics via Cloudflare Zaraz. Available in English (${absoluteUrl("/en/")}) and Traditional Chinese (${absoluteUrl("/")}).
 
 Every tool page includes the interactive tool, a how-to guide, use cases and an FAQ. Source code: https://github.com/stwater20/sectools
+
+## Recipe workspace and walkthroughs
+
+Browser-local operation chains with auto/manual execution, breakpoints, stepping, raw file input, JSON import/export and local recipe storage. [English workspace](${absoluteUrl("/en/recipe-chain/")}) · [中文工作區](${absoluteUrl("/recipe-chain/")}).
+
+${recipePresets.map((preset) => `- [${preset.en.title}](${absoluteUrl(`/en/recipes/${preset.slug}/`)}): ${preset.en.description}`).join("\n")}
 
 ## Workflows
 

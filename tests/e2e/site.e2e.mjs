@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { guides } from "../../lib/guides.ts";
 import { lessons } from "../../lib/learning.ts";
+import { recipePresets } from "../../lib/recipe-presets.ts";
 import { workflows } from "../../lib/workflows.ts";
 import { toolCatalog } from "../../lib/tool-catalog.ts";
 import { translate } from "../../lib/translate.ts";
@@ -38,6 +39,7 @@ async function check(name, fn) {
 
 // --- Every tool returns correct results without network requests ---
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+ctx.setDefaultTimeout(15_000);
 await ctx.grantPermissions(["clipboard-read", "clipboard-write"]);
 const ta = (p, n = 0) => p.locator(".workbench textarea").nth(n);
 const inp = (p, n = 0) => p.locator(".workbench input:not([type=checkbox]):not([type=range]):not([type=file])").nth(n);
@@ -523,10 +525,112 @@ await check("learning and workflow pages expose canonical, reciprocal languages 
   const homeEntry = sitemap.match(/<url>\s*<loc>https:\/\/tools\.sectools\.tw\/<\/loc>[\s\S]*?<\/url>/)[0];
   assert.ok(!homeEntry.includes("<lastmod>"), "unknown modification dates must be omitted");
 });
+for (const locale of ["zh", "en"]) {
+  await check(`recipe workspace controls, persistence and binary files (${locale})`, async () => {
+    const view = await ctx.newPage();
+    const name = (zh, en) => locale === "zh" ? zh : en;
+    const button = (zh, en) => view.getByRole("button", { name: name(zh, en), exact: true });
+    const output = view.locator(".recipe-output-pane textarea");
+    try {
+      await view.goto(`${B}/${locale === "en" ? "en/" : ""}recipe-chain/#preset=hex-base64-zlib`);
+      await view.waitForFunction(() => document.querySelector(".recipe-output-pane textarea")?.value === "flag{recipe_chaining_works}");
+      await view.getByRole("checkbox", { name: name("自動執行", "Auto run"), exact: true }).uncheck();
+      await view.waitForFunction(() => document.querySelector(".recipe-status")?.textContent.includes("0 / 3"));
+      await button("執行下一步", "Step forward").click();
+      await view.waitForFunction(() => document.querySelector(".recipe-status")?.textContent.includes("1 / 3"));
+      assert.ok((await output.inputValue()).startsWith("eJx"));
+      await view.locator(".recipe-steps > li").nth(1).getByRole("button", { name: /斷點|Breakpoint/ }).click();
+      await view.waitForFunction(() => document.querySelector(".recipe-status")?.textContent.includes("0 / 3"));
+      await button("執行／繼續", "Run / continue").click();
+      await view.waitForFunction(() => document.querySelector(".recipe-status")?.textContent.includes("1 / 3"));
+      await button("執行／繼續", "Run / continue").click();
+      await view.waitForFunction(() => document.querySelector(".recipe-output-pane textarea")?.value === "flag{recipe_chaining_works}");
+      await button("複製分享連結", "Copy share link").click();
+      const shared = await view.evaluate(() => navigator.clipboard.readText());
+      const sharedSteps = JSON.parse(Buffer.from(new URLSearchParams(new URL(shared).hash.slice(1)).get("recipe"), "base64url").toString());
+      assert.equal(sharedSteps.length, 3);
+      assert.equal(sharedSteps[1].breakpoint, true);
+      assert.equal(shared.includes("flag{"), false);
+      await view.getByLabel(name("配方名稱", "Recipe name"), { exact: true }).fill(`saved ${locale}`);
+      await button("另存配方", "Save recipe").click();
+      await view.reload();
+      await view.getByRole("combobox", { name: name("已儲存配方", "Saved recipes"), exact: true }).selectOption({ label: `saved ${locale}` });
+      await button("載入配方", "Load recipe").click();
+      assert.equal(await view.locator('.recipe-steps button[aria-pressed="true"]').count(), 1);
+      await view.getByRole("checkbox", { name: name("自動執行", "Auto run"), exact: true }).check();
+      const recipeFile = view.getByLabel(name("匯入配方", "Import recipe"), { exact: true });
+      await recipeFile.setInputFiles({ name: "recipe.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify([{ op: "From Base64", args: [] }])) });
+      await view.locator(".recipe-input-pane textarea").fill("SGVsbG8=");
+      await view.waitForFunction(() => document.querySelector(".recipe-output-pane textarea")?.value === "Hello");
+      await recipeFile.setInputFiles({ name: "unsupported.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify([{ op: "Fork", args: [] }])) });
+      await view.locator(".error-notice").filter({ hasText: "Fork" }).waitFor();
+      assert.equal(await view.locator(".recipe-steps > li").count(), 1);
+      await recipeFile.setInputFiles({ name: "binary.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ version: 1, steps: [{ op: "bit-not", args: {} }, { op: "bit-not", args: {} }] })) });
+      await view.getByLabel(name("輸入檔案", "Input file"), { exact: true }).setInputFiles({ name: "binary.bin", mimeType: "application/octet-stream", buffer: Buffer.from([0, 255, 128]) });
+      await view.getByRole("combobox", { name: name("輸出格式", "Output format"), exact: true }).selectOption("hex");
+      await view.waitForFunction(() => document.querySelector(".recipe-output-pane textarea")?.value === "00ff80");
+      const download = view.waitForEvent("download");
+      await button("下載 bytes", "Download bytes").click();
+      assert.deepEqual(await readFile(await (await download).path()), Buffer.from([0, 255, 128]));
+    } finally { await view.close(); }
+  });
+}
+await check("recipe links reject unsupported steps without silently skipping them", async () => {
+  const view = await ctx.newPage();
+  try {
+    const encoded = Buffer.from(JSON.stringify([{ op: "unknown-operation", args: {} }])).toString("base64url");
+    await view.goto(`${B}/en/recipe-chain/#recipe=${encoded}`);
+    await view.locator(".error-notice").filter({ hasText: "Unsupported operation" }).waitFor();
+    // Allow the initial auto-run debounce to finish; it must not erase this import error.
+    await view.waitForTimeout(250);
+    assert.match(await view.locator(".error-notice").innerText(), /unknown-operation/);
+    assert.equal(await view.locator(".recipe-steps > li").count(), 0);
+  } finally { await view.close(); }
+});
+await check("recipe worker cancellation leaves the interface usable", async () => {
+  const view = await ctx.newPage();
+  try {
+    await view.goto(`${B}/en/recipe-chain/`);
+    await view.getByRole("checkbox", { name: "Auto run", exact: true }).uncheck();
+    await view.getByLabel("Import recipe", { exact: true }).setInputFiles({ name: "regex.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ version: 1, steps: [{ op: "regex-extract", args: { pattern: "^(a+)+$" } }] })) });
+    await view.locator(".recipe-input-pane textarea").fill("a".repeat(100) + "!");
+    await view.getByRole("button", { name: "Run / continue", exact: true }).click();
+    await view.getByRole("button", { name: "Stop", exact: true }).click();
+    await view.locator(".recipe-status").filter({ hasText: "Execution stopped" }).waitFor();
+    await view.getByRole("button", { name: "Clear steps", exact: true }).click();
+    await view.locator(".recipe-input-pane textarea").fill("still responsive");
+    assert.equal(await view.locator(".recipe-output-pane textarea").inputValue(), "still responsive");
+  } finally { await view.close(); }
+});
+await check("mobile navigation, categories and populated PCAP use no horizontal scrolling", async () => {
+  const view = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const noScroll = async (selector) => assert.deepEqual(await view.locator(selector).evaluateAll((els) => els.filter((el) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1).map((el) => el.className)), []);
+  try {
+    await view.goto(B);
+    await view.locator(".mobile-nav summary").click();
+    await noScroll(".mobile-nav nav, .category-tabs, .recent-strip");
+    assert.ok(await view.getByRole("navigation", { name: "手機導覽" }).getByRole("link", { name: "配方工作區", exact: true }).isVisible());
+    await view.goto(`${B}/pcap-summary-analyzer/`); await click(view, "載入內建 DNS／UDP 範例");
+    await noScroll(".pcap-table, .pcap-table > div");
+    await view.goto(`${B}/en/recipe-chain/#preset=hex-base64-zlib`);
+    await view.waitForFunction(() => document.querySelector(".recipe-output-pane textarea")?.value === "flag{recipe_chaining_works}");
+    await noScroll(".recipe-studio, .recipe-step__actions, .recipe-toolbar__actions");
+    const touchTargets = await view.locator(".recipe-quick button, .recipe-step__actions button").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+    assert.ok(touchTargets.every((height) => height >= 44));
+    await view.locator('.recipe-mobile-jumps a[href="#recipe-output"]').click();
+    await view.waitForFunction(() => { const top = document.querySelector(".recipe-output-pane").getBoundingClientRect().top; return top >= 100 && top <= 160; }, null, { timeout: 5000 });
+    const order = await view.evaluate(() => [".recipe-input-pane", ".recipe-catalog", ".recipe-pipeline", ".recipe-output-pane"].map((selector) => document.querySelector(selector).getBoundingClientRect().top));
+    assert.deepEqual([...order].sort((a, b) => a - b), order);
+    await view.getByRole("button", { name: "Find and add operations", exact: false }).click();
+    await view.getByRole("searchbox", { name: "Search operations", exact: true }).fill("SHA-256");
+    await view.locator(".recipe-operation-list button").click();
+    assert.equal(await view.locator(".recipe-steps > li").count(), 4);
+  } finally { await view.close(); }
+});
 await ctx.close();
 
 // --- No horizontal overflow or runtime errors on any page ---
-const basePages = ["/", "/about/", ...readdirSync(join(outDir, "categories")).map((slug) => `/categories/${slug}/`), ...toolCatalog.map((tool) => `/${tool.slug}/`), "/guides/", ...guides.map((guide) => `/guides/${guide.slug}/`), "/learn/", ...lessons.map((lesson) => `/learn/${lesson.slug}/`), ...workflows.map((workflow) => `/workflows/${workflow.slug}/`)];
+const basePages = ["/", "/about/", "/recipes/", "/cyberchef-alternative/", ...recipePresets.map((preset) => `/recipes/${preset.slug}/`), ...readdirSync(join(outDir, "categories")).map((slug) => `/categories/${slug}/`), ...toolCatalog.map((tool) => `/${tool.slug}/`), "/guides/", ...guides.map((guide) => `/guides/${guide.slug}/`), "/learn/", ...lessons.map((lesson) => `/learn/${lesson.slug}/`), ...workflows.map((workflow) => `/workflows/${workflow.slug}/`)];
 const pages = [...basePages, ...basePages.map((path) => `/en${path}`)];
 for (const [width, scheme] of [[320, "light"], [390, "dark"], [768, "light"], [1280, "light"]]) {
   await check(`layout ${width}px ${scheme} (${pages.length} pages)`, async () => {

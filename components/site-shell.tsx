@@ -32,13 +32,26 @@ export function SiteHeader({ compact = false, locale = "zh", path = "/" }: { com
       <header className={`site-header ${compact ? "site-header--compact" : ""}`}>
         <div className="site-header__inner">
           <Brand locale={locale} />
-          <nav aria-label={locale === "zh" ? "主要導覽" : "Main"}>
+          <nav className="desktop-nav" aria-label={locale === "zh" ? "主要導覽" : "Main"}>
             <Link href={`${localePath(locale, "/")}#tools`}>{strings.navTools}</Link>
+            <Link href={localePath(locale, "/recipes/")}>{locale === "zh" ? "配方工作區" : "Recipes"}</Link>
             <Link href={localePath(locale, "/learn/")} className="nav-learning" aria-current={path.startsWith("/learn/") ? "page" : undefined}>{locale === "zh" ? "CTF 學習" : "CTF Learning"}</Link>
             <Link href={localePath(locale, "/categories/everyday/")} aria-current={path === "/categories/everyday/" ? "page" : undefined}>{locale === "zh" ? "日常工具" : "Everyday"}</Link>
             <Link href={localePath(locale, "/guides/")}>{strings.navGuides}</Link>
             <Link href={localePath(locale, "/about/")}>{strings.navAbout}</Link>
           </nav>
+          <details className="mobile-nav">
+            <summary>{locale === "zh" ? "瀏覽工具與教學" : "Browse tools and guides"}<span aria-hidden="true">⌄</span></summary>
+            <nav aria-label={locale === "zh" ? "手機導覽" : "Mobile navigation"}>
+              <Link href={localePath(locale, "/")}>{strings.navTools}</Link>
+              <Link href={localePath(locale, "/recipe-chain/")}>{locale === "zh" ? "配方工作區" : "Workspace"}</Link>
+              <Link href={localePath(locale, "/recipes/")}>{locale === "zh" ? "範例配方" : "Recipe library"}</Link>
+              <Link href={localePath(locale, "/learn/")}>{locale === "zh" ? "CTF 學習" : "CTF learning"}</Link>
+              <Link href={localePath(locale, "/categories/everyday/")}>{locale === "zh" ? "日常工具" : "Everyday tools"}</Link>
+              <Link href={localePath(locale, "/guides/")}>{strings.navGuides}</Link>
+              <Link href={localePath(locale, "/about/")}>{strings.navAbout}</Link>
+            </nav>
+          </details>
           <div className="site-header__actions">
             <CommandPalette tools={tools} locale={locale} strings={{ label: strings.searchLabel, short: strings.searchShort, placeholder: strings.searchPlaceholder, recent: strings.searchRecent, empty: strings.searchEmpty, results: strings.searchResults, select: strings.searchSelect, open: strings.searchOpen, close: strings.searchClose, favorited: strings.favorited, openWith: strings.searchOpenWith }} />
             <LanguageSwitch locale={locale} path={path} />
@@ -61,6 +74,7 @@ export function SiteFooter({ locale = "zh" }: { locale?: Locale }) {
           <Brand locale={locale} />
           <p>{format(strings.footerIntro, tools.length)}</p>
           <Link className="site-footer__about" href={localePath(locale, "/about/")}>{strings.footerAbout}</Link>
+          <Link className="site-footer__about" href={localePath(locale, "/recipes/")}>{locale === "zh" ? "配方庫與工作區" : "Recipe library & workspace"}</Link>
           <Link className="site-footer__about" href={localePath(locale, "/guides/")}>{strings.guideAll}</Link>
           <Link className="site-footer__about" href={localePath(locale, "/learn/")}>{locale === "zh" ? "CTF 學習路徑" : "CTF learning path"}</Link>
         </div>

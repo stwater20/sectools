@@ -103,7 +103,7 @@ test("site metadata derives tool counts and lists category pages in the sitemap"
 test("English dictionary covers every Chinese string the tool UIs pass to t()", async () => {
   const { enDictionary, enPatterns } = await import("../lib/i18n-en.ts");
   const missing = [];
-  for (const file of ["../components/tool-workbench.tsx", "../components/ctf-tools.tsx", "../components/tool-ui.tsx", "../components/pro-tools.tsx", "../components/forensics-tools.tsx", "../components/serialization-tools.tsx"]) {
+  for (const file of ["../components/tool-workbench.tsx", "../components/ctf-tools.tsx", "../components/tool-ui.tsx", "../components/pro-tools.tsx", "../components/forensics-tools.tsx", "../components/serialization-tools.tsx", "../components/recipe-workspace.tsx"]) {
     const source = await readFile(new URL(file, import.meta.url), "utf8");
     for (const match of source.matchAll(/\bt\(("(?:[^"\\]|\\.)*")/g)) {
       const key = JSON.parse(match[1]).trim();

@@ -8,6 +8,20 @@
 
 快速入口：[日常工具](https://tools.sectools.tw/categories/everyday/) · [考試倒計時](https://tools.sectools.tw/countdown-timer/) · [CTF 學習路徑](https://tools.sectools.tw/learn/) · [操作教學](https://tools.sectools.tw/guides/)
 
+[English documentation](README.en.md)
+
+## 配方工作區
+
+[中文工作區](https://tools.sectools.tw/recipe-chain/) · [English workspace](https://tools.sectools.tw/en/recipe-chain/) · [8 份配方教學](https://tools.sectools.tw/recipes/) · [與 CyberChef 的比較](https://tools.sectools.tw/cyberchef-alternative/)
+
+- 65 種可串接操作：編解碼、雜湊、HMAC、加解密、解壓縮、文字整理、JSON／JWT、IOC 與二進位處理。操作數與全站 65 個獨立工具是不同計數。
+- 自動或手動執行、逐步執行、操作前斷點、停用步驟、拖曳與上下按鈕排序、各步結果檢視。運算在可終止的 Web Worker 中執行，15 秒逾時停止。
+- UTF-8／Hex／Base64 與原始檔案輸入，完整 bytes 下載；輸入上限 10 MiB、100 步、單步輸出 20 MiB、保留結果總量 64 MiB，畫面預覽前 64 KiB。裝置效能仍會影響處理速度。
+- 按下儲存才寫入本機配方（最多 50 份），保存名稱、操作與參數，不存輸入。參數可能含金鑰，分享連結與 JSON 前請先檢查。支援自有 JSON 匯入／匯出及部分 CyberChef JSON 操作；不支援的操作或參數會拒絕整份匯入。
+- 手機使用直向選單與換行分類，不需橫向滑動導覽。工作區依輸入、操作、步驟、輸出排列，支援觸控排序按鈕，輸入字級至少 16px。
+
+教材涵蓋多層解碼、IOC 清理、JWT claims、JSON、SHA-256、ROT13 與名單整理，提供範例、預期輸出與可直接載入的步驟。功能範圍見 [docs/FEATURE_PARITY.md](docs/FEATURE_PARITY.md)；目前不宣稱完整相容 CyberChef。
+
 ## 目前工具
 
 - 日常工具：全螢幕倒計時、線上碼錶、隨機抽籤與平均分組、骰子與擲硬幣
@@ -19,7 +33,7 @@
 - 網站與郵件：Security Headers Analyzer、CSP Policy Analyzer、Email Header Analyzer
 - 鑑識與分析：File Signature Checker、PCAP Summary Analyzer、String Extractor、Forensic Timestamp Decoder
 - 進階分析：Secret Scanner、Hash Identifier、Hex Viewer、Suspicious URL Analyzer、chmod Calculator
-- CTF：Recipe 串接解碼器（CyberChef 式）、PHP 反序列化檢視與編輯、RSA 自動求解器、Vigenère 密碼破解、古典密碼工具組（Atbash／ROT47／Affine／Rail Fence／Bacon）、字母頻率分析、摩斯密碼、JWT 偽造、Brainfuck／Ook!、QR Code 解碼、XOR Tool、Caesar Brute Force、Base/ASCII Converter、Integer Pack/Unpack、Cyclic Pattern 偏移計算（pwntools cyclic）、AES／DES／3DES／RC4 加解密、RSA Math Helper、Unicode/Escape Codec、多層編碼解碼器、Path Traversal Analyzer
+- CTF：配方工作區、PHP 反序列化檢視與編輯、RSA 自動求解器、Vigenère 密碼破解、古典密碼工具組（Atbash／ROT47／Affine／Rail Fence／Bacon）、字母頻率分析、摩斯密碼、JWT 偽造、Brainfuck／Ook!、QR Code 解碼、XOR Tool、Caesar Brute Force、Base/ASCII Converter、Integer Pack/Unpack、Cyclic Pattern 偏移計算（pwntools cyclic）、AES／DES／3DES／RC4 加解密、RSA Math Helper、Unicode/Escape Codec、多層編碼解碼器、Path Traversal Analyzer
 - 隱寫與鑑識：Python Pickle 安全分析（靜態反組譯）、LSB 隱寫分析（位元平面檢視）、檔案隱藏資料掃描器（binwalk-lite）、ZIP 分析（偽加密修復、ZipCrypto 字典攻擊）、PNG 寬高／CRC 修復、EXIF／GPS 中繼資料檢視、音訊頻譜圖與 DTMF 解碼、gzip／zlib 解壓縮、Base32／58／85／91 編解碼
 
 首頁的「智慧貼上」可以直接貼上 JWT、雜湊、Base64、IP、網址、郵件標頭等資料，或拖放圖片、ZIP、音檔、PCAP，會自動判斷該用哪個工具並帶入內容開啟（資料只在分頁記憶體中傳遞，不進網址也不送出）。頂部搜尋框與 Ctrl + K 也能辨識貼上的資料。

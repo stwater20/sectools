@@ -577,7 +577,7 @@ export const toolCatalog: ToolDefinition[] = [
     steps: ["拖放 WAV、MP3、OGG 或 FLAC 音檔（上限 10 MB、10 分鐘）。", "觀察頻譜圖是否出現文字或圖案，可調整 FFT 大小與顯示頻率上限。", "若有撥號音，DTMF 解碼結果會直接顯示，可一鍵複製。"],
     useCases: ["找出 CTF 音檔頻譜圖中畫出的 flag 文字。", "把電話撥號音還原成按鍵數字。", "快速檢查音檔的主要頻率與取樣率。"],
   } },
-  { slug: "recipe-chain", name: "Recipe 串接解碼器", englishName: "Recipe Chain (CyberChef-style)", description: "像 CyberChef 一樣把 Base64、Hex、URL、XOR、AES、解壓縮等操作串成 Recipe，逐步顯示中間結果並可分享連結。", category: "CTF 工具", icon: "⛓", tags: ["cyberchef", "recipe", "decoder", "base64", "xor", "chain", "ctf", "encoding"], featured: true, status: "new", guide: {
+  { slug: "recipe-chain", name: "配方工作區", englishName: "Recipe Workspace", description: "串接 65 種解碼、雜湊、文字與二進位操作。逐步檢視結果、儲存配方，直接在瀏覽器處理檔案。", category: "CTF 工具", icon: "⛓", tags: ["cyberchef", "recipe", "decoder", "base64", "xor", "chain", "ctf", "encoding"], featured: true, status: "new", guide: {
     intro: "CTF 題目常把資料包好幾層：Hex 裡是 Base64，Base64 裡是 zlib，最後再 XOR。Recipe 串接解碼器像 CyberChef 一樣讓你把操作依序排好，每一步即時顯示中間結果，哪一層出錯一眼就看得出來，還能把 Recipe 存成分享連結。",
     steps: ["貼上輸入資料，從選單或常用按鈕加入第一個操作。", "依序加入更多操作並調整參數，觀察每一步的預覽與錯誤訊息。", "取得最終輸出後複製或下載，也可以複製分享連結（只含步驟，不含輸入）。"],
     useCases: ["一步步拆解 Hex → Base64 → zlib → XOR 之類的多層編碼。", "把解題流程存成連結分享給隊友。", "在惡意程式分析中重現設定檔的解碼步驟。"],
