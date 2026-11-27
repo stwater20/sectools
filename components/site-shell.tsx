@@ -76,6 +76,10 @@ export function SiteFooter({ locale = "zh" }: { locale?: Locale }) {
             </div>
           ))}
         </nav>
+        <p className="site-footer__disclaimer">
+          <span>{locale === "zh" ? "資安工具僅供學習、CTF 與合法授權的測試；禁止用於未經授權的入侵、竊取資料或其他違法行為。" : "Security tools are for learning, CTFs and authorized testing only. No unauthorized access, data theft or other unlawful use."}</span>
+          <a href={`${localePath(locale, "/about/")}#responsible-use`}>{locale === "zh" ? "使用規範與免責聲明" : "Responsible use & disclaimer"} →</a>
+        </p>
         <p className="site-footer__legal">
           <span>© {new Date().getFullYear()} SecTools.tw</span>
           <span>{strings.footerLocal}</span>

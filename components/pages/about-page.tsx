@@ -20,6 +20,13 @@ const copy = {
       ["本機只存最少的偏好設定", "收藏與最近使用只記錄工具代號；另儲存深色模式、語系偏好與已完成的 CTF 關卡代號。這些資料存於 localStorage。倒計時另以目前分頁的 sessionStorage 保存標題、時長與計時狀態，供重新整理後恢復；其他日常工具的輸入、結果與提交的 Flag 不持久保存。清除瀏覽器資料即可移除本機紀錄。"],
       ["原始碼公開、可自行部署", "完整原始碼公開於 GitHub，並以靜態檔案部署。你可以稽核每一行程式，也可以建置後放到公司內網，在完全隔離的環境中使用。"],
     ],
+    useTitle: "使用規範與免責聲明",
+    useLead: "請把工具用在學習與防護上。使用本站不代表取得對任何系統、帳號或資料進行測試的授權。",
+    useTerms: [
+      ["僅限合法與明確授權的用途", "資安工具與教學供學習、CTF、研究及合法授權的安全測試使用。請只測試自己擁有，或已取得權利人明確授權的系統與資料，並遵守授權範圍。"],
+      ["禁止惡意與未經授權的使用", "不得用於未經授權的入侵、竊取或洩漏資料、破壞服務、詐騙，或其他侵害他人權益及違反適用法律的行為。"],
+      ["自行驗證結果並承擔使用責任", "工具與教學以現況提供，不保證結果正確、完整或服務持續可用。請自行驗證輸出、遵守適用法律，並對自己的操作及後果負責。本聲明不排除依法不得排除的責任。"],
+    ],
     verifyTitle: "不必相信我們，自己驗證",
     verifySteps: ["開啟任一工具頁面，按 F12 打開瀏覽器開發者工具並切換到 Network 面板。", "貼上測試資料並執行工具，確認輸入內容沒有出現在網路請求中。導覽與頁面預載仍可能讀取網站本身的靜態資源。", "或是中斷網路連線後再操作，工具依然可以正常運算。"],
     feedbackA: "發現問題或想要新工具？歡迎到",
@@ -38,6 +45,13 @@ const copy = {
       ["Source code and hosted services", "The source does not bundle ads, analytics or third-party fonts. The hosted domain currently loads AdSense and analytics through Cloudflare Zaraz. Those settings are managed outside Git by the site administrator. Self-hosting the source does not include these services."],
       ["Minimal local preferences", "Local storage keeps favorite and recent tool IDs, theme and language preferences, and completed CTF lesson IDs. The countdown separately keeps its title, duration and timer state in this tab’s sessionStorage for reload recovery. Other everyday tool inputs, results and submitted flags are not persisted. Clearing browser data removes local records."],
       ["Open source and self-hostable", "The full source is on GitHub and deploys as static files. Audit every line, or build it and host it on an air-gapped internal network."],
+    ],
+    useTitle: "Responsible use & disclaimer",
+    useLead: "Use these tools to learn and defend. Access to this website does not grant permission to test any system, account or data.",
+    useTerms: [
+      ["Lawful, explicitly authorized use only", "Security tools and tutorials are intended for education, CTFs, research and authorized security testing. Only test systems and data you own or have explicit permission from the rights holder to test, and stay within that scope."],
+      ["No malicious or unauthorized use", "Do not use this site for unauthorized access, data theft or disclosure, service disruption, fraud, or other activities that infringe others’ rights or violate applicable law."],
+      ["Verify results and take responsibility", "Tools and tutorials are provided as is, without guarantees of accuracy, completeness or continued availability. Independently verify outputs, follow applicable law and take responsibility for your actions and their consequences. This disclaimer does not exclude liability that cannot lawfully be excluded."],
     ],
     verifyTitle: "Don't trust us — verify it",
     verifySteps: ["Open any tool page, press F12 and switch to the Network panel.", "Paste test data and run the tool. Check that requests do not contain your input. Navigation and prefetching may still load the site’s static assets.", "Or go offline and keep using the tool — it still works."],
@@ -81,6 +95,12 @@ export function AboutPage({ locale }: { locale: Locale }) {
           {text.principles.map(([title, body], index) => (
             <article key={title}><span>{String(index + 1).padStart(2, "0")}</span><h2>{title}</h2><p>{body}</p></article>
           ))}
+        </section>
+        <section className="container responsible-use" id="responsible-use" aria-labelledby="responsible-use-title">
+          <span className="section-kicker">RESPONSIBLE USE</span>
+          <h2 id="responsible-use-title">{text.useTitle}</h2>
+          <p>{text.useLead}</p>
+          <ul>{text.useTerms.map(([title, body]) => <li key={title}><h3>{title}</h3><p>{body}</p></li>)}</ul>
         </section>
         <section className="container about-verify">
           <div><span className="section-kicker">VERIFY IT YOURSELF</span><h2>{text.verifyTitle}</h2></div>
