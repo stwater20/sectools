@@ -10,22 +10,22 @@ import { absoluteUrl, jsonLd } from "@/lib/site";
 
 const copy = {
   zh: {
-    name: "CTF 學習", title: "CTF 新手學習路徑：從第一面 Flag 開始", description: "四個可動手操作的 CTF 入門關卡：Base64、Caesar、JWT 與多層編碼。附漸進提示、線上工具、Flag 驗證與解題說明，免安裝、免註冊。",
-    lead: "不用先裝一整套環境。從一串文字開始，學會觀察線索、挑選工具、驗證結果，親手解出你的第一面 Flag。",
-    start: "開始第一關", minutes: "分鐘", beginner: "入門", route: "你的第一條解題路徑", routeLead: "依序練習，也可以直接挑選感興趣的關卡。所有題目皆為本站原創，工具在瀏覽器本機運作。",
-    howTitle: "每一關，都真的動手做", how: ["先讀題目，找出資料的線索。", "把題目帶入工具，觀察與操作。", "回來提交 flag{...}，卡住再看提示。"],
-    further: "下一站：挑戰更多真實題目", furtherLead: "完成這條路徑後，可以到 picoCTF 官方入口接續 CyLab Security Academy 的練習。本區是獨立的原創入門教材，並非 picoCTF 官方題解或合作課程。",
+    name: "CTF 學習", title: "CTF 入門練習：Base64、Caesar 與 JWT", description: "四個可動手操作的 CTF 入門關卡：Base64、Caesar、JWT 與多層編碼。附漸進提示、線上工具、Flag 驗證與解題說明，免安裝、免註冊。",
+    lead: "四題原創練習，從編碼與字母位移開始。題目可直接帶入工具，卡住時再看提示。",
+    start: "開始第一關", minutes: "分鐘", beginner: "入門", route: "練習題目", routeLead: "依序練習，也可以直接挑選感興趣的關卡。所有題目皆為本站原創，工具在瀏覽器本機運作。",
+    howTitle: "作答方式", how: ["先讀題目，找出資料的線索。", "把題目帶入工具，觀察與操作。", "回來提交 flag{...}，卡住再看提示。"],
+    further: "其他練習平台", furtherLead: "完成這條路徑後，可以到 picoCTF 官方入口接續 CyLab Security Academy 的練習。本區是獨立的原創入門教材，並非 picoCTF 官方題解或合作課程。",
     official: "前往 picoCTF 官方入口", officialNote: "官方入口目前指向 CMU CyLab Security Academy；外部平台的帳號與進度另行管理。",
-    guide: "閱讀 CTF 新手工具指南", all: "全部關卡", objective: "這一關要學會", challenge: "你的任務", solution: "查看解題說明（包含答案）", takeaway: "帶走這個觀念", next: "下一關", last: "回到學習路徑", tools: "這題會用到", try: "開啟關卡",
+    guide: "閱讀 CTF 新手工具指南", all: "全部關卡", objective: "這一關要學會", challenge: "你的任務", solution: "查看解題說明（包含答案）", takeaway: "解題重點", next: "下一關", last: "回到學習路徑", tools: "這題會用到", try: "開啟關卡",
   },
   en: {
-    name: "CTF Learning", title: "CTF Beginner Learning Path: Capture Your First Flag", description: "Four hands-on CTF lessons: Base64, Caesar, JWT and layered encoding. Includes hints, browser tools, flag checks and walkthroughs. No install or account.",
-    lead: "Start with a string, not a full lab setup. Learn to spot clues, choose a tool and check your results as you capture your first flag.",
-    start: "Start the first lesson", minutes: "min", beginner: "Beginner", route: "Your first challenge path", routeLead: "Work through the lessons in order or choose a topic. Every challenge is original to SecTools, with tools that run locally in your browser.",
-    howTitle: "Learn by solving, one step at a time", how: ["Read the challenge and look for clues in the data.", "Load the challenge into a tool, inspect it and experiment.", "Return to submit flag{...}. Reveal hints if you get stuck."],
-    further: "Next stop: more challenges", furtherLead: "After this path, use the official picoCTF entry point to continue with CyLab Security Academy. These are independent, original introductory lessons, not official picoCTF solutions or an affiliated course.",
+    name: "CTF Learning", title: "CTF Practice: Base64, Caesar and JWT", description: "Four hands-on CTF lessons: Base64, Caesar, JWT and layered encoding. Includes hints, browser tools, flag checks and walkthroughs. No install or account.",
+    lead: "Four original exercises covering encodings and letter shifts. Load each challenge into its tool and reveal hints when needed.",
+    start: "Start the first lesson", minutes: "min", beginner: "Beginner", route: "Exercises", routeLead: "Work through the lessons in order or choose a topic. Every challenge is original to SecTools, with tools that run locally in your browser.",
+    howTitle: "How to complete an exercise", how: ["Read the challenge and look for clues in the data.", "Load the challenge into a tool, inspect it and experiment.", "Return to submit flag{...}. Reveal hints if you get stuck."],
+    further: "More practice", furtherLead: "After this path, use the official picoCTF entry point to continue with CyLab Security Academy. These are independent, original introductory lessons, not official picoCTF solutions or an affiliated course.",
     official: "Visit the official picoCTF entry point", officialNote: "The official entry point now directs to CMU's CyLab Security Academy. Accounts and progress on the external platform are separate.",
-    guide: "Read the CTF beginner toolkit guide", all: "All lessons", objective: "What you will learn", challenge: "Your challenge", solution: "Reveal the walkthrough (contains the answer)", takeaway: "The idea to remember", next: "Next lesson", last: "Back to the learning path", tools: "Tools for this lesson", try: "Open lesson",
+    guide: "Read the CTF beginner toolkit guide", all: "All lessons", objective: "What you will learn", challenge: "Your challenge", solution: "Reveal the walkthrough (contains the answer)", takeaway: "Key point", next: "Next lesson", last: "Back to the learning path", tools: "Tools for this lesson", try: "Open lesson",
   },
 };
 
@@ -46,7 +46,7 @@ export function learningMetadata(locale: Locale, slug?: string): Metadata {
 export function LearningTeaser({ locale }: { locale: Locale }) {
   return (
     <section className="container learning-teaser" aria-labelledby="learning-teaser-title">
-      <div><span className="learning-teaser__label">{locale === "zh" ? "練習區" : "PRACTICE"}</span><h2 id="learning-teaser-title">{locale === "zh" ? "CTF 入門練習" : "CTF basics"}</h2><p>{locale === "zh" ? "用本站工具練習解題，附提示與解說。" : "Practice with these tools. Hints and walkthroughs included."}</p></div>
+      <div><span className="learning-teaser__label">{locale === "zh" ? "練習區" : "PRACTICE"}</span><h2 id="learning-teaser-title">{locale === "zh" ? "CTF 入門練習" : "CTF basics"}</h2><p>{locale === "zh" ? "Base64、Caesar、JWT 與多層編碼，附提示及解答。" : "Base64, Caesar, JWT and layered encoding, with hints and solutions."}</p></div>
       <ol className="home-lesson-list">{lessons.map((lesson, index) => <li key={lesson.slug}><Link href={localePath(locale, `/learn/${lesson.slug}/`)}><span>{String(index + 1).padStart(2, "0")}</span><strong>{({ "first-base64-flag": "Base64", "caesar-rotation": "Caesar / ROT13", "read-jwt-claims": "JWT Claims", "layered-encoding": "URL + Base64" } as Record<string, string>)[lesson.slug] ?? lesson[locale].title}</strong><small>{lesson.minutes} {locale === "zh" ? "分鐘" : "min"}</small></Link></li>)}</ol>
       <Link className="text-link" href={localePath(locale, "/learn/")}>{locale === "zh" ? "查看學習進度" : "View learning progress"}</Link>
     </section>

@@ -10,34 +10,34 @@ export const guides: Guide[] = [
     slug: "ctf-beginner-toolkit",
     icon: "🚩",
     published: "2026-10-24",
-    updated: "2026-10-24",
+    updated: "2026-11-27",
     tools: ["recipe-chain", "layered-decoder", "rsa-solver", "vigenere-cipher", "lsb-steganography", "hidden-data-scanner", "zip-inspector", "png-crc-fixer", "cyclic-pattern", "jwt-decoder"],
     zh: {
-      title: "CTF 新手工具指南：依題型整理的免費線上解題工具",
-      description: "第一次打 CTF 不知道從哪裡開始？依 Crypto、Misc、Forensics、Web、Pwn 題型整理常用線上工具與解題思路，全部免安裝、在瀏覽器執行。",
-      lead: "CTF（Capture The Flag）題目大致分成 Crypto、Misc、Forensics、Web 與 Pwn 幾類，每一類都有一套固定的「第一步」。這篇整理新手最常卡關的情境，告訴你先看什麼、用哪個工具，不用先裝一整套 Kali。",
+      title: "CTF 工具怎麼選：Crypto、Web、Pwn 與檔案題",
+      description: "依 CTF 題型整理要觀察的資料、可用工具與判讀限制。",
+      lead: "題型能提供方向，但不能決定解法。先確認拿到的是字串、檔案還是執行中的服務，再依線索選工具。以下列出各類題目常用的檢查方式。",
       sections: [
         {
           heading: "拿到題目的第一步：先判斷資料是什麼",
           body: [
-            "大部分新手卡關不是因為不會解，而是不知道眼前的字串或檔案是什麼。先觀察字元組成：只有 0–9、a–f 通常是 Hex；結尾有 = 而且大小寫混合多半是 Base64；全大寫加上 2–7 可能是 Base32；開頭是 `eJ` 或 `H4sI` 的 Base64，解開後是 zlib 或 gzip 壓縮資料。",
-            "如果資料被包了好幾層，就把它丟進多層編碼解碼器自動嘗試；想自己控制每一步，就用 Recipe 串接解碼器，一層一層看中間結果。",
+            "先觀察字元組成：0–9、a–f 可能是 Hex；大小寫混合、尾端有 = 可能是 Base64；大寫字母搭配 2–7 可能是 Base32。這些都是候選格式。Base64 開頭若是 `eJ` 或 `H4sI`，可在解碼後檢查是否為 zlib 或 gzip 資料。",
+            "如果資料被包了好幾層，就把它丟進多層編碼解碼器自動嘗試；想自己控制每一步，就用 配方工作區，一層一層看中間結果。",
           ],
           tools: ["layered-decoder", "recipe-chain", "base-family-codec"],
         },
         {
           heading: "Crypto：古典密碼與 RSA",
           body: [
-            "入門 Crypto 題多半是古典密碼。只有字母且看起來像亂碼時，先做字母頻率分析：重合指數接近 0.066 代表單表替換（Caesar、Atbash、Affine），接近 0.038 則可能是 Vigenère 這類多表替換。",
+            "遇到只含字母的密文，可先做頻率分析。英文的重合指數約 0.066，可作為單表替換的參考；接近 0.038 則較接近均勻分布，可能出現在多表替換。語言與樣本長度都會影響結果，不能單憑指數判定密碼種類。",
             "RSA 題通常給 n、e、c。常見弱點有 e 很小、p 與 q 太接近、d 太小，或 n 本身能被分解。RSA 自動求解器會依序嘗試這些方法，成功後直接用 long_to_bytes 顯示明文。",
           ],
-          list: ["Caesar／ROT13：Caesar 暴力枚舉一次列出 26 種位移", "Vigenère：用重合指數推測金鑰長度後自動破解", "RSA：小 e、Fermat、Wiener、Pollard rho 一次試完", "AES／DES：題目給了 Key 和 IV 時，直接用對稱加解密工具"],
+          list: ["Caesar／ROT13：Caesar 暴力枚舉一次列出 26 種位移", "Vigenère：估計金鑰長度，檢查候選解密結果", "RSA：依參數嘗試小 e、Fermat、Wiener 或 Pollard rho", "AES／DES：題目給了 Key 和 IV 時，直接用對稱加解密工具"],
           tools: ["frequency-analysis", "vigenere-cipher", "rsa-solver", "symmetric-cipher"],
         },
         {
           heading: "Misc 與 Forensics：圖片、壓縮檔與音訊",
           body: [
-            "圖片題的標準流程是：先看檔案結尾後面有沒有接其他檔案，再看 EXIF 與文字區塊，最後檢查 LSB 位元平面。PNG 如果看起來被裁掉一半，很可能是 IHDR 高度被改小，CRC 會露出破綻。",
+            "依題目線索，檢查檔案尾端的附加內容、EXIF、文字區塊或 LSB 位元平面。PNG 顯示不完整時，可比對 IHDR 尺寸與 CRC；高度遭修改是可能原因之一，也可能是檔案損毀。",
             "壓縮檔題常見的是偽加密（只改了加密旗標）與弱密碼；音訊題則可能把文字畫在頻譜圖裡，或用電話撥號音（DTMF）傳遞數字。",
           ],
           tools: ["hidden-data-scanner", "exif-viewer", "lsb-steganography", "png-crc-fixer", "zip-inspector", "audio-spectrogram"],
@@ -60,7 +60,7 @@ export const guides: Guide[] = [
         {
           heading: "養成好習慣",
           body: [
-            "把每一步做過的轉換記下來，卡住時才知道哪裡走錯；Recipe 串接解碼器的分享連結很適合拿來和隊友交換思路。另外，比賽的題目檔與 flag 不要貼到會上傳資料的線上服務，這也是本站所有工具都只在瀏覽器執行的原因。",
+            "把每一步做過的轉換記下來，卡住時才知道哪裡走錯；配方工作區的分享連結很適合拿來和隊友交換思路。另外，比賽的題目檔與 flag 不要貼到會上傳資料的線上服務，這也是本站所有工具都只在瀏覽器執行的原因。",
           ],
         },
       ],
@@ -71,31 +71,31 @@ export const guides: Guide[] = [
       ],
     },
     en: {
-      title: "CTF Tools for Beginners: Free Online Tools by Challenge Category",
-      description: "New to CTFs? A practical guide to the first steps and free browser-based tools for crypto, misc, forensics, web and pwn challenges — nothing to install.",
-      lead: "CTF (Capture The Flag) challenges fall into a few categories — crypto, misc, forensics, web and pwn — and each one has a standard first move. This guide covers where beginners usually get stuck, what to look at first and which tool to reach for, without installing a full Kali setup.",
+      title: "Choosing CTF Tools: Crypto, Web, Pwn and File Challenges",
+      description: "What to inspect, which tools to use and where their limits are across CTF challenge types.",
+      lead: "A category suggests a direction, not a solution. Identify whether you have a string, a file or a running service, then choose tools from the clues. These checks provide starting points for each type.",
       sections: [
         {
           heading: "Step one: figure out what the data is",
           body: [
-            "Most beginners get stuck not because they can't solve the challenge, but because they don't recognize the string or file in front of them. Look at the characters: only 0–9 and a–f usually means hex; mixed case with trailing = is probably Base64; uppercase plus 2–7 may be Base32; Base64 starting with `eJ` or `H4sI` decodes to zlib or gzip data.",
-            "If the data is wrapped in several layers, try the layered decoder first. To control every step yourself, use the recipe chain and inspect each intermediate result.",
+            "Inspect the characters for candidate formats: 0–9 and a–f suggest hex; mixed case with trailing = suggests Base64; uppercase letters with 2–7 suggest Base32. These clues do not identify a format on their own. After decoding Base64 that starts with `eJ` or `H4sI`, check for zlib or gzip data.",
+            "If the data is wrapped in several layers, try the layered decoder first. To control every step yourself, use the recipe workspace and inspect each intermediate result.",
           ],
           tools: ["layered-decoder", "recipe-chain", "base-family-codec"],
         },
         {
           heading: "Crypto: classical ciphers and RSA",
           body: [
-            "Beginner crypto challenges are often classical ciphers. If the text is letters-only gibberish, run a frequency analysis: an index of coincidence near 0.066 points to monoalphabetic substitution (Caesar, Atbash, Affine), while one near 0.038 suggests a polyalphabetic cipher such as Vigenère.",
+            "For letters-only ciphertext, inspect letter frequencies. English has an index of coincidence around 0.066, a useful reference for monoalphabetic substitution. Values near 0.038 are closer to a uniform distribution and may occur with polyalphabetic ciphers. Language and sample length affect the result; the index alone cannot identify a cipher.",
             "RSA challenges usually give you n, e and c. Common weaknesses are a tiny e, p and q too close together, a small d, or an n that simply factors. The RSA solver tries each of these and shows the plaintext with long_to_bytes once it succeeds.",
           ],
-          list: ["Caesar/ROT13: list all 26 shifts at once", "Vigenère: estimate the key length with the index of coincidence, then crack it", "RSA: small e, Fermat, Wiener and Pollard rho in one go", "AES/DES: when the challenge gives you the key and IV, decrypt directly"],
+          list: ["Caesar/ROT13: list all 26 shifts at once", "Vigenère: estimate the key length and inspect candidate decryptions", "RSA: try small e, Fermat, Wiener or Pollard rho as the parameters allow", "AES/DES: when the challenge gives you the key and IV, decrypt directly"],
           tools: ["frequency-analysis", "vigenere-cipher", "rsa-solver", "symmetric-cipher"],
         },
         {
           heading: "Misc and forensics: images, archives and audio",
           body: [
-            "The standard image workflow: check for files appended after the end of the image, then EXIF and text chunks, then the LSB bit planes. If a PNG looks cut in half, the IHDR height was probably reduced — and the CRC gives it away.",
+            "Follow the clues through appended data, EXIF, text chunks or LSB bit planes. If a PNG displays incompletely, inspect the IHDR dimensions and CRC. An altered height is one possible cause; file corruption is another.",
             "Archive challenges often use pseudo-encryption (only the encryption flag is set) or weak passwords. Audio challenges may draw text into the spectrogram or send digits as phone dial tones (DTMF).",
           ],
           tools: ["hidden-data-scanner", "exif-viewer", "lsb-steganography", "png-crc-fixer", "zip-inspector", "audio-spectrogram"],
@@ -133,12 +133,12 @@ export const guides: Guide[] = [
     slug: "identify-encoding",
     icon: "🔤",
     published: "2026-10-24",
-    updated: "2026-10-24",
+    updated: "2026-11-27",
     tools: ["layered-decoder", "base64-codec", "base-family-codec", "url-codec", "unicode-escape-codec", "compression-codec", "hash-identifier", "recipe-chain"],
     zh: {
-      title: "這是什麼編碼？Base64、Base32、Base58、Hex 與 URL 編碼辨識指南",
-      description: "看到一串奇怪的字元不知道怎麼解？用字元集、長度與開頭特徵快速判斷 Base64、Base32、Base58、Hex、URL 編碼、Unicode 跳脫與壓縮資料。",
-      lead: "編碼不是加密：只要認出格式，就能還原成原始內容。這篇用「看字元、看長度、看開頭」三個步驟，帶你分辨最常見的編碼，以及怎麼避免把雜湊值誤當成編碼。",
+      title: "辨識字串編碼：Base64、Hex、URL 與其他格式",
+      description: "從字元、長度和前綴判斷編碼候選，並用解碼結果確認。",
+      lead: "同一串文字可能符合多種格式。字元表、長度與前綴只能提供線索；解碼後還要檢查內容是否合理，必要時重新編碼比對。",
       sections: [
         {
           heading: "第一步：看字元集",
@@ -171,14 +171,14 @@ export const guides: Guide[] = [
         {
           heading: "多層編碼怎麼辦？",
           body: [
-            "惡意程式與 CTF 題目常把編碼疊好幾層，例如 URL 編碼包住 Base64，Base64 裡又是 Hex。多層編碼解碼器會自動逐層嘗試並記錄每一步；如果中間還需要 XOR 或解壓縮，就改用 Recipe 串接解碼器自己排順序。",
+            "惡意程式與 CTF 題目常把編碼疊好幾層，例如 URL 編碼包住 Base64，Base64 裡又是 Hex。多層編碼解碼器會自動逐層嘗試並記錄每一步；如果中間還需要 XOR 或解壓縮，就改用 配方工作區自己排順序。",
           ],
           tools: ["layered-decoder", "recipe-chain"],
         },
         {
           heading: "常見誤判",
           body: [
-            "純數字或純十六進位字串有可能剛好也是合法的 Base64，解出來會是一堆亂碼；這時看結果是否可讀即可判斷。另外，Base64 解碼後是亂碼不一定代表錯誤，也可能是壓縮或加密過的二進位資料，可以先用 Hex 檢視開頭的 Magic Bytes。",
+            "純數字或十六進位字串也可能符合 Base64 字元規則。可讀性不足以判定格式；應比對資料來源、解碼後的位元組與重新編碼的結果。若輸出不是文字，可用 Hex 檢查檔頭，判斷是否為壓縮檔、圖片或其他二進位資料。",
           ],
           tools: ["hex-viewer", "file-signature-checker"],
         },
@@ -190,9 +190,9 @@ export const guides: Guide[] = [
       ],
     },
     en: {
-      title: "What Encoding Is This? Identify Base64, Base32, Base58, Hex and URL Encoding",
-      description: "Staring at a strange string? Use its characters, length and prefix to tell Base64, Base32, Base58, hex, URL encoding and compressed data apart.",
-      lead: "Encoding isn't encryption: once you recognize the format, you can get the original back. This guide uses three checks — characters, length and prefix — to identify the most common encodings, and shows how to avoid mistaking a hash for an encoding.",
+      title: "Identifying Encodings: Base64, Hex, URL and Other Formats",
+      description: "Use characters, length and prefixes to suggest a format, then check the decoded result.",
+      lead: "A string may fit several formats. Its alphabet, length and prefix offer clues; check whether the decoded bytes make sense and re-encode them when needed.",
       sections: [
         {
           heading: "Check 1: the character set",
@@ -225,14 +225,14 @@ export const guides: Guide[] = [
         {
           heading: "What about multiple layers?",
           body: [
-            "Malware and CTF challenges often stack encodings — URL encoding around Base64 around hex, for example. The layered decoder tries each layer automatically and records every step. If you also need XOR or decompression along the way, build the order yourself with the recipe chain.",
+            "Malware and CTF challenges often stack encodings — URL encoding around Base64 around hex, for example. The layered decoder tries each layer automatically and records every step. If you also need XOR or decompression along the way, build the order yourself with the recipe workspace.",
           ],
           tools: ["layered-decoder", "recipe-chain"],
         },
         {
           heading: "Common false positives",
           body: [
-            "A purely numeric or hex string can also be valid Base64 and decode to garbage — whether the result is readable tells you which it is. Garbage after Base64 decoding isn't always a mistake either: it may be compressed or encrypted binary data, so look at the magic bytes in a hex view.",
+            "Numeric and hexadecimal strings may also satisfy Base64 character rules. Readability does not establish the format: compare the source context, decoded bytes and re-encoded result. Non-text output may be compressed data, an image or other binary content; inspect its header in a hex view.",
           ],
           tools: ["hex-viewer", "file-signature-checker"],
         },
@@ -248,12 +248,12 @@ export const guides: Guide[] = [
     slug: "photo-exif-location",
     icon: "📍",
     published: "2026-10-24",
-    updated: "2026-10-24",
+    updated: "2026-11-27",
     tools: ["exif-viewer", "hidden-data-scanner", "file-signature-checker"],
     zh: {
-      title: "照片會洩漏拍攝地點嗎？檢查與移除 EXIF GPS 資訊的方法",
-      description: "手機照片的 EXIF 可能記錄 GPS 座標、拍攝時間與手機型號。教你如何在不上傳照片的情況下檢查中繼資料，並在分享前移除。",
-      lead: "大多數手機預設會把拍攝地點寫進照片的 EXIF 中繼資料。透過社群平台分享時，有些平台會自動移除，但透過 Email、雲端硬碟、論壇或通訊軟體的「原始檔」傳送時，GPS 座標很可能一起送出去。",
+      title: "檢查照片的 EXIF 與 GPS 資料",
+      description: "查看拍攝位置、時間與裝置資訊，並在分享 JPEG 前移除中繼資料。",
+      lead: "照片是否記錄 GPS，取決於裝置、權限與拍攝設定。原始檔可能保留這些資訊，轉傳或平台處理後也可能被移除；請檢查實際要分享的那一份檔案。",
       sections: [
         {
           heading: "EXIF 會記錄哪些資訊？",
@@ -294,9 +294,9 @@ export const guides: Guide[] = [
       ],
     },
     en: {
-      title: "Does Your Photo Reveal Your Location? How to Check and Remove EXIF GPS Data",
-      description: "Phone photos can carry GPS coordinates and device details in EXIF metadata. Check it without uploading the photo, and remove it before sharing.",
-      lead: "Most phones write the capture location into a photo's EXIF metadata by default. Some social platforms strip it automatically, but when you send the original file by email, cloud drive, forum or messaging app, the GPS coordinates may well go with it.",
+      title: "Checking Photo EXIF and GPS Data",
+      description: "Inspect location, capture time and device information, and remove metadata before sharing a JPEG.",
+      lead: "GPS recording depends on the device, permissions and camera settings. Originals may retain it, while processing or sharing may remove it. Inspect the actual file you intend to send.",
       sections: [
         {
           heading: "What does EXIF record?",
@@ -341,12 +341,12 @@ export const guides: Guide[] = [
     slug: "jwt-security-checklist",
     icon: "🔑",
     published: "2026-10-24",
-    updated: "2026-10-24",
+    updated: "2026-11-27",
     tools: ["jwt-decoder", "jwt-signature-verifier", "jwt-forger", "password-generator", "hmac-generator", "timestamp-decoder"],
     zh: {
-      title: "JWT 安全檢查清單：解碼、驗章與最常見的 7 個設定錯誤",
-      description: "JWT 不是加密，Payload 任何人都看得到。整理 JWT 驗證最常見的錯誤，包括 alg=none、弱 HMAC 金鑰、未檢查 exp 與演算法混淆，並說明如何自行檢測。",
-      lead: "JSON Web Token（JWT）被大量用在 API 驗證與單一登入。它的安全完全取決於伺服器如何驗證簽章與欄位。這份清單整理實務與滲透測試中最常見的問題，並對應到可以在瀏覽器完成的檢查方式。",
+      title: "JWT 驗證檢查：簽章、演算法與 Claims",
+      description: "檢查 JWT 的演算法限制、金鑰、有效期限與授權條件。",
+      lead: "一般三段式已簽章 JWT 的 Header 與 Payload 可以直接讀取。伺服器需要驗證簽章，並檢查有效時間、簽發者、使用對象及權限，才能決定是否接受。",
       sections: [
         {
           heading: "先理解 JWT 的結構",
@@ -356,7 +356,7 @@ export const guides: Guide[] = [
           tools: ["jwt-decoder"],
         },
         {
-          heading: "7 個最常見的設定錯誤",
+          heading: "7 項驗證設定檢查",
           body: ["檢查你的系統是否有以下問題："],
           list: [
             "接受 `alg: none`：伺服器沒有強制指定演算法，未簽章的 Token 也能通過",
@@ -394,9 +394,9 @@ export const guides: Guide[] = [
       ],
     },
     en: {
-      title: "JWT Security Checklist: Decoding, Verification and the 7 Most Common Mistakes",
-      description: "Anyone can read a JWT payload. The most common JWT validation mistakes — alg=none, weak HMAC secrets, missing exp checks — and how to test for them.",
-      lead: "JSON Web Tokens (JWTs) are everywhere in API authentication and single sign-on, and their security depends entirely on how the server verifies the signature and claims. This checklist covers the issues that come up most in practice and in penetration tests, with checks you can run in your browser.",
+      title: "JWT Validation: Signatures, Algorithms and Claims",
+      description: "Review algorithm restrictions, keys, expiry and authorization checks for JWTs.",
+      lead: "The header and payload of an ordinary three-part signed JWT are readable. The server must check the signature, time constraints, issuer, audience and permissions before accepting it.",
       sections: [
         {
           heading: "Understand the structure first",
@@ -406,7 +406,7 @@ export const guides: Guide[] = [
           tools: ["jwt-decoder"],
         },
         {
-          heading: "The 7 most common mistakes",
+          heading: "Seven validation checks",
           body: ["Check whether your system has any of these problems:"],
           list: [
             "Accepting `alg: none`: the server doesn't enforce an algorithm, so unsigned tokens pass",
@@ -448,12 +448,12 @@ export const guides: Guide[] = [
     slug: "pickle-model-security",
     icon: "🧪",
     published: "2026-10-24",
-    updated: "2026-10-24",
+    updated: "2026-11-27",
     tools: ["pickle-analyzer", "file-signature-checker", "hash-generator", "zip-inspector"],
     zh: {
-      title: "載入 AI 模型前先檢查：Python pickle 反序列化風險與安全做法",
-      description: "PyTorch 模型、快取檔與資料集常用 pickle 格式，而 pickle.load 可能在載入時執行任意程式。說明風險原理、如何靜態檢查 pickle，以及更安全的替代格式。",
-      lead: "從網路下載模型或資料集已經是日常工作，但很多人不知道：Python 的 pickle 格式在「載入」的瞬間就可以執行程式碼。這篇說明為什麼會這樣、怎麼在不執行的情況下檢查檔案，以及應該改用哪些格式。",
+      title: "Python Pickle 與模型檔的載入風險",
+      description: "說明 Pickle 載入時的程式執行風險、靜態檢查方式與限制。",
+      lead: "pickle.load 可能執行檔案指定的程式碼。不要用載入動作來確認陌生檔案內容；先確認來源與格式，再考慮靜態檢查或隔離分析。",
       sections: [
         {
           heading: "為什麼 pickle 不安全？",
@@ -492,15 +492,15 @@ export const guides: Guide[] = [
         },
       ],
       faq: [
-        { question: "靜態分析能保證檔案安全嗎？", answer: "不能完全保證，但能抓出絕大多數直接呼叫危險函式的惡意 pickle。若匯入清單中有不認識的模組，應視為可疑並在隔離環境處理。" },
+        { question: "靜態分析能保證檔案安全嗎？", answer: "不能。靜態結果只顯示可解析的 opcode 與引用，無法涵蓋所有執行行為。來源不明的檔案仍應隔離處理。" },
         { question: "JSON 比 pickle 安全嗎？", answer: "是的。JSON 只能表示資料，解析時不會執行程式。需要跨語言交換資料時，JSON、MessagePack 或 Protocol Buffers 都是較安全的選擇。" },
         { question: "分析工具會上傳我的模型嗎？", answer: "不會。檔案只在瀏覽器中解析，不會送到伺服器。單檔上限為 10 MB。" },
       ],
     },
     en: {
-      title: "Check Before You Load an AI Model: Python Pickle Deserialization Risks",
-      description: "PyTorch models and caches often use pickle, which can run code when loaded. How the risk works, how to inspect a pickle safely, and safer formats.",
-      lead: "Downloading models and datasets is routine now, but many people don't realize that Python's pickle format can execute code at the moment it's loaded. This guide explains why, how to inspect a file without running it, and which formats to use instead.",
+      title: "Python Pickle and Model Loading Risks",
+      description: "How Pickle loading can execute code, what static inspection shows and where it falls short.",
+      lead: "pickle.load can execute code specified by a file. Do not load an unfamiliar file merely to find out what it contains. Verify its source and format, then consider static inspection or isolated analysis.",
       sections: [
         {
           heading: "Why pickle is unsafe",
@@ -539,7 +539,7 @@ export const guides: Guide[] = [
         },
       ],
       faq: [
-        { question: "Does static analysis guarantee a file is safe?", answer: "Not completely, but it catches the vast majority of malicious pickles that call dangerous functions directly. Treat any unfamiliar module in the import list as suspicious and handle the file in isolation." },
+        { question: "Does static analysis guarantee a file is safe?", answer: "No. Static results show parsed opcodes and references; they cannot cover every runtime behavior. Handle files from unknown sources in isolation." },
         { question: "Is JSON safer than pickle?", answer: "Yes. JSON can only represent data and never runs code when parsed. For cross-language data exchange, JSON, MessagePack or Protocol Buffers are safer choices." },
         { question: "Does the analyzer upload my model?", answer: "No. Files are parsed only in your browser and never sent to a server. The limit is 10 MB per file." },
       ],
@@ -549,12 +549,12 @@ export const guides: Guide[] = [
     slug: "png-crc-height-ctf",
     icon: "🖼",
     published: "2026-10-24",
-    updated: "2026-10-24",
+    updated: "2026-11-27",
     tools: ["png-crc-fixer", "hex-viewer", "hidden-data-scanner", "lsb-steganography", "exif-viewer"],
     zh: {
-      title: "CTF 圖片題：PNG 高度被改怎麼辦？IHDR 與 CRC 修復原理",
-      description: "PNG 圖片看起來被裁掉一半？說明 PNG 檔案結構、IHDR 寬高與 CRC32 的關係，以及如何用 CRC 反推原始尺寸並修復圖片。",
-      lead: "「圖片下面好像還有東西」是 CTF Misc 最經典的題型之一。出題者把 PNG 的高度改小，看圖軟體就只顯示上半部，但檔案裡其實保留了完整的影像資料。只要理解 PNG 結構，就能把被藏起來的部分找回來。",
+      title: "PNG 寬高修復：IHDR 與 CRC 的用法",
+      description: "從 IHDR 與 CRC 檢查 PNG 尺寸，了解可修復與無法還原的情況。",
+      lead: "部分 CTF 題目會修改 PNG 的寬高欄位，同時保留原有影像資料。這種情況可嘗試用 CRC 與資料量驗證候選尺寸；若像素已遺失，改寬高無法補回內容。",
       sections: [
         {
           heading: "PNG 的結構",
@@ -597,9 +597,9 @@ export const guides: Guide[] = [
       ],
     },
     en: {
-      title: "CTF Image Challenges: Fixing a PNG Whose Height Was Changed (IHDR and CRC)",
-      description: "PNG looks cut in half? How the IHDR size and CRC32 fit together, and how to use the CRC to recover the original dimensions and repair the image.",
-      lead: "\"There seems to be more below the picture\" is one of the most classic CTF misc challenges. The author shrinks the PNG height so viewers only show the top part, while the file still holds the full image data. Once you understand the PNG structure, you can get the hidden part back.",
+      title: "Repairing PNG Dimensions with IHDR and CRC",
+      description: "Use IHDR and CRC to inspect PNG dimensions and distinguish repairable changes from missing data.",
+      lead: "Some CTF challenges alter PNG dimensions while retaining the original image data. CRC and data size can help check candidate dimensions in that case. Changing dimensions cannot restore missing pixels.",
       sections: [
         {
           heading: "The PNG structure",
@@ -646,12 +646,12 @@ export const guides: Guide[] = [
     slug: "phishing-link-check",
     icon: "🎣",
     published: "2026-10-24",
-    updated: "2026-10-24",
+    updated: "2026-11-27",
     tools: ["url-risk-analyzer", "url-defanger", "email-header-analyzer", "qr-code-decoder", "ioc-extractor", "layered-decoder"],
     zh: {
-      title: "收到可疑連結怎麼辦？不點開也能判斷釣魚網址的方法",
-      description: "教你在不開啟連結的情況下拆解網址、辨識常見釣魚手法（帳密嵌入、同形字、短網址、QR Code），檢查郵件標頭，並安全地分享給資安團隊。",
-      lead: "釣魚郵件與簡訊越做越逼真，但網址本身常常會露出馬腳。這篇整理不需要點開連結就能做的檢查，適合一般使用者自保，也適合 SOC 分析師快速初判。",
+      title: "不開啟連結，先檢查網址與郵件標頭",
+      description: "拆解主機名稱、編碼與寄件資訊，再整理需要追查的線索。",
+      lead: "先複製連結檢查主機名稱與編碼，不急著開啟。靜態分析能找出部分可疑寫法，但無法確認重新導向、網頁內容或網站當下是否安全。",
       sections: [
         {
           heading: "先看真正的網域",
@@ -705,9 +705,9 @@ export const guides: Guide[] = [
       ],
     },
     en: {
-      title: "Got a Suspicious Link? How to Spot a Phishing URL Without Clicking It",
-      description: "Break down a URL without opening it, spot common phishing tricks like look-alike domains and QR codes, check email headers and share links safely.",
-      lead: "Phishing emails and texts keep getting more convincing, but the URL itself often gives the game away. Here are checks you can run without clicking the link — useful for protecting yourself and for SOC analysts doing quick triage.",
+      title: "Inspecting Links and Email Headers Before Opening Them",
+      description: "Examine hostnames, encoding and sender information, then organize findings for investigation.",
+      lead: "Copy the link and inspect its hostname and encoding before opening it. Static analysis can reveal suspicious notation, but cannot establish redirect destinations, page contents or current safety.",
       sections: [
         {
           heading: "Find the real domain first",

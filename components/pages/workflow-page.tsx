@@ -54,7 +54,7 @@ export function WorkflowPage({ slug, locale }: { slug: string; locale: Locale })
             <nav className="breadcrumbs" aria-label={locale === "zh" ? "麵包屑" : "Breadcrumb"}>
               <Link href={localePath(locale, "/")}>{home}</Link><span aria-hidden="true">/</span><strong aria-current="page">{text.name}</strong>
             </nav>
-            <span className="section-kicker">{locale === "zh" ? "操作流程 · 本機處理" : "WORKFLOW · LOCAL PROCESSING"}</span>
+            <span className="section-kicker">{locale === "zh" ? "操作流程" : "WORKFLOW"}</span>
             <h1>{text.title}</h1>
             <p className="category-hero__lead">{text.intro}</p>
             <div className="workflow-hero__actions">
@@ -77,7 +77,7 @@ export function WorkflowPage({ slug, locale }: { slug: string; locale: Locale })
             })}
           </article>
           <aside className="workflow-summary">
-            <h2>{locale === "zh" ? "完成後，你會得到" : "What you will get"}</h2><p>{text.outcome}</p>
+            <h2>{locale === "zh" ? "結果與記錄" : "Results and records"}</h2><p>{text.outcome}</p>
             <h3>{locale === "zh" ? "延伸閱讀" : "Further reading"}</h3>
             <Link className="text-link" href={localePath(locale, `/guides/${guide.slug}/`)}>{guide[locale].title}</Link>
             <p className="workflow-updated">{locale === "zh" ? "內容更新：" : "Updated: "}<time dateTime={workflow.updated}>{workflow.updated}</time></p>

@@ -25,6 +25,14 @@ The toolkit includes encoding, cryptography, network and forensic analysis, imag
 
 The orange and deep-blue glass interface supports light and dark themes. Every page links to the responsible-use policy.
 
+## Brand and copy
+
+The orange and deep-blue S mark shares its vector geometry across the header, favicon, app icons and share cards through `lib/brand.ts`. The logo returns to the tool homepage in the current language. A separate footer promotion links to [SecTools.tw](https://sectools.tw/) for security articles, practical guides and browser games. Its fixed UTM parameters identify the referral; they contain no tool input and add no tracking script.
+
+All 65 tools have individual introductions and three specific instructions in both languages. See the [editorial guidelines](docs/VOICE.md) when adding content.
+
+After installing Playwright Chromium, regenerate icons with `node scripts/brand-assets.mjs`. Regenerate the 146 homepage, tool and guide share cards with `FONT_DIR=/path/to/fonts node scripts/og-images.mjs` (append a slug or `home` to render one item). The font directory needs `noto-sans-tc-chinese-traditional-{500,900}-normal.woff2` and `inter-latin-wght-normal.woff2`.
+
 ## Development and self-hosting
 
 Use Node.js 22.13 or later:

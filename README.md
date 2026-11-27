@@ -155,9 +155,21 @@ Cloudflare 端也應關閉 Zaraz 與 Web Analytics 自動注入，避免加入�
 
 程式碼建議以 MIT License 發布；品牌名稱與識別仍屬 SecTools.tw。
 
+### 品牌與文案
+
+Logo 採用橘色與深藍組成的 S，頁首、favicon、手機圖示和分享圖片共用 `lib/brand.ts`。工具 Logo 連回目前語言的工具首頁；頁尾另有導向 [SecTools.tw](https://sectools.tw/) 的主站推廣區，介紹資安文章、實作筆記與網頁遊戲。連結帶固定 UTM 來源參數，不包含工具輸入，也沒有新增追蹤腳本。
+
+全站中英文改用用途、操作與限制的直接說明。65 個工具各自提供介紹與三個操作步驟，不再產生共用操作模板。新增內容請參考 [文案準則](docs/VOICE.md)。
+
+重建向量與手機圖示（需先安裝 Playwright Chromium）：
+
+```bash
+node scripts/brand-assets.mjs
+```
+
 ### 分享預覽圖
 
-每個工具與教學頁都有專屬的 1200×630 分享圖（`public/og/`）。新增工具或教學後執行：
+首頁、工具與教學頁共有 146 張中英文 1200×630 分享圖（`public/og.jpg`、`public/og-en.jpg`、`public/og/`）。修改 Logo、標題或介紹後執行：
 
 ```bash
 FONT_DIR=/path/to/fonts node scripts/og-images.mjs   # 或只重畫指定項目：… node scripts/og-images.mjs <slug>

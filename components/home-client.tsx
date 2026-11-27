@@ -17,24 +17,24 @@ const homeStrings = {
   zh: {
     quickSearches: ["JWT", "Base64", "RSA", "隱寫", "CIDR", "倒計時", "抽籤"],
     popular: "常用搜尋", unfavorite: "從收藏移除 {0}", addFavorite: "收藏 {0}",
-    heading: "資安工具箱", description: "資安分析、編碼轉換，以及課堂與日常小工具。",
+    heading: "資安工具箱", description: "解碼、分析、CTF 練習，還有計時與抽籤。",
     summary: "{0} 個工具", privacy: "瀏覽器本機處理",
     openWith: "用{0}開啟", searchLabel: "搜尋資安工具", searchPlaceholder: "工具名稱或用途，例如 JWT、雜湊、CIDR",
     toolsTitle: "工具目錄", toolsHintA: "按", toolsHintB: "搜尋，☆ 收藏常用工具。",
     filterLabel: "工具分類篩選", all: "全部", favorites: "★ 收藏", recent: "最近使用", count: "個工具", matching: "符合「{0}」", clear: "清除篩選 ×",
     noFavoritesTitle: "還沒有收藏的工具", noResultsTitle: "沒有找到相符工具",
-    noFavoritesBody: "在工具卡片上按 ☆，常用的工具就會集中在這裡。收藏只存在你的瀏覽器。", noResultsBody: "換個說法試試，例如英文名稱「jwt」、「hash」、「pcap」，或清除篩選。", showAll: "查看全部工具",
+    noFavoritesBody: "按工具旁的 ☆ 加入收藏，記錄會保留在這個瀏覽器。", noResultsBody: "換個說法試試，例如英文名稱「jwt」、「hash」、「pcap」，或清除篩選。", showAll: "查看全部工具",
   },
   en: {
     quickSearches: ["JWT", "Base64", "RSA", "Steganography", "CIDR", "Timer", "Dice"],
     popular: "Quick search", unfavorite: "Remove {0} from favorites", addFavorite: "Add {0} to favorites",
-    heading: "Security toolkit", description: "Security, encoding, classroom and everyday tools.",
+    heading: "Security toolkit", description: "Decode data, inspect files, practice CTFs or set a timer.",
     summary: "{0} tools", privacy: "Processed in your browser",
     openWith: "Open in {0}", searchLabel: "Search security tools", searchPlaceholder: "Search by name or task: JWT, hash, CIDR",
     toolsTitle: "Tool directory", toolsHintA: "Press", toolsHintB: "to search. Star tools to save them.",
     filterLabel: "Filter by category", all: "All", favorites: "★ Favorites", recent: "Recent", count: "tools", matching: "matching “{0}”", clear: "Clear filters ×",
     noFavoritesTitle: "No favorites yet", noResultsTitle: "No matching tools",
-    noFavoritesBody: "Tap ☆ on a tool card to collect your go-to tools here. Favorites stay in your browser.", noResultsBody: "Try another term, such as “jwt”, “hash” or “pcap”, or clear the filters.", showAll: "Show all tools",
+    noFavoritesBody: "Select ☆ beside a tool to save it in this browser.", noResultsBody: "Try another term, such as “jwt”, “hash” or “pcap”, or clear the filters.", showAll: "Show all tools",
   },
 };
 type HomeStrings = (typeof homeStrings)["zh"];
@@ -152,18 +152,18 @@ export function HomeClient({ tools, categories, locale, children }: { tools: Too
       <section className="container home-intro" aria-labelledby="home-title">
         <div className="home-intro__heading">
           <div>
-            <span className="home-intro__eyebrow">SECTOOLS / ONLINE TOOLKIT</span>
+            <span className="home-intro__eyebrow">SECTOOLS</span>
             <h1 id="home-title">{strings.heading}</h1><p>{strings.description}</p>
             <div className="home-intro__meta"><span>{fill(strings.summary, tools.length)}</span><span>{strings.privacy}</span></div>
           </div>
           <div className="home-shortcuts">
             <Link className="home-shortcut" href={localePath(locale, "/countdown-timer/")}>
               <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="16"/><path d="M24 18v10l6 4M19 5h10M24 5v6M36 12l4 4"/></svg>
-              <strong>{locale === "en" ? "Timer" : "全螢幕計時"}</strong><small>{locale === "en" ? "Classroom & focus ↗" : "考試・專注 ↗"}</small>
+              <strong>{locale === "en" ? "Timer" : "全螢幕計時"}</strong><small>{locale === "en" ? "Exams & presentations ↗" : "考試・簡報 ↗"}</small>
             </Link>
             <Link className="home-shortcut" href={localePath(locale, "/learn/")}>
               <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="8" width="38" height="32" rx="8"/><path d="m14 20 6 5-6 5M25 30h9M5 15h38"/></svg>
-              <strong>{locale === "en" ? "Learn CTF" : "CTF 練習"}</strong><small>{locale === "en" ? "Learn by solving ↗" : "從第一題開始 ↗"}</small>
+              <strong>{locale === "en" ? "Learn CTF" : "CTF 練習"}</strong><small>{locale === "en" ? "4 guided exercises ↗" : "4 題附解說 ↗"}</small>
             </Link>
           </div>
         </div>

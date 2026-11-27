@@ -16,7 +16,7 @@ export function LearningProgress({ items, locale }: { items: { slug: string; tit
       <div><strong>{locale === "zh" ? "你的學習進度" : "Your progress"}</strong><span>{completed} / {items.length}</span></div>
       <progress value={completed} max={items.length} aria-label={locale === "zh" ? "已完成關卡" : "Completed lessons"} />
       <p>{locale === "zh" ? "進度只存在這個瀏覽器，不需帳號。" : "Progress stays in this browser. No account needed."}</p>
-      {next ? <Link className="text-link" href={localePath(locale, `/learn/${next.slug}/`)}>{locale === "zh" ? "繼續學習：" : "Continue: "}{next.title}</Link> : <strong>{locale === "zh" ? "入門路徑完成！可以挑戰延伸練習了。" : "Path complete! Try the next practice resources."}</strong>}
+      {next ? <Link className="text-link" href={localePath(locale, `/learn/${next.slug}/`)}>{locale === "zh" ? "繼續學習：" : "Continue: "}{next.title}</Link> : <strong>{locale === "zh" ? "所有題目已完成，可回看解說或前往其他練習平台。" : "All exercises completed. Review the solutions or try another practice platform."}</strong>}
     </div>
   );
 }

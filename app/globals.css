@@ -112,10 +112,9 @@ kbd { display: inline-block; min-width: 20px; border: 1px solid var(--line-dark)
 .site-header__inner { width: min(1200px, calc(100% - 48px)); height: 100%; margin: auto; display: flex; align-items: center; gap: 32px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; }
 .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--white); border: 1px solid var(--line-dark); box-shadow: var(--shadow-sm); }
-.brand-mark svg { width: 26px; height: 26px; fill: none; stroke-linecap: round; }
-.brand-mark .arch-main { stroke: var(--blue); stroke-width: 6; }
-.brand-mark .arch-side { stroke: var(--orange); stroke-width: 5; }
-.brand-mark .arch-base { stroke: var(--ink); stroke-width: 5; }
+.brand-mark svg { width: 32px; height: 32px; }
+.brand-mark__blue { fill: var(--blue); }
+.brand-mark__orange { fill: var(--orange); }
 .brand-copy { display: flex; align-items: baseline; gap: 8px; }
 .brand-copy strong { font-size: 16px; font-weight: 700; letter-spacing: -.02em; }
 .brand-copy small { color: var(--muted); font-size: 13px; font-weight: 500; }
@@ -333,7 +332,7 @@ kbd { display: inline-block; min-width: 20px; border: 1px solid var(--line-dark)
 .site-footer { border-top: 1px solid var(--line); background: var(--band); }
 .site-footer__inner { width: min(1200px, calc(100% - 48px)); margin: auto; padding: 64px 0 28px; display: grid; grid-template-columns: 280px 1fr; gap: 48px; }
 .site-footer__intro p { color: var(--muted); font-size: 14px; line-height: 1.75; margin: 18px 0 14px; }
-.site-footer__about { color: var(--orange); font-size: 14px; font-weight: 600; }
+.site-footer__about { display: block; width: fit-content; padding-block: 7px; color: var(--orange); font-size: 14px; font-weight: 600; }
 .site-footer__nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 24px; }
 .site-footer__heading { display: inline-block; margin-bottom: 12px; font-size: 13px; font-weight: 650; }
 .site-footer__heading:hover { color: var(--orange); }
@@ -899,7 +898,7 @@ kbd { display: inline-block; min-width: 20px; border: 1px solid var(--line-dark)
 }
 
 /* Guides */
-.site-footer__about + .site-footer__about { margin-left: 18px; }
+.site-footer__about + .site-footer__about { margin-top: 2px; }
 .guide-hero h1 { max-width: 900px; }
 .guide-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; align-items: start; padding-top: 48px; }
 .guide-toc { position: sticky; top: 96px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); box-shadow: var(--shadow-sm); }
@@ -1606,4 +1605,22 @@ body { background: var(--paper); }
   .recipe-mobile-jumps a { display: grid; place-items: center; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--input-glass); font-size: 14px; }
   #recipe-input, #recipe-pipeline, #recipe-output { scroll-margin-top: 0; }
   .workbench .field input, .workbench .field select, .workbench .field textarea { font-size: 16px; }
+}
+
+/* Main-site promotion is part of the footer, away from tool controls. */
+.main-site-promo { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 32px; position: relative; isolation: isolate; overflow: hidden; padding: 40px; border: 1px solid #42667b; border-radius: 28px; color: #fbfaf7; background: radial-gradient(ellipse at 100% 100%, #89502f 0, transparent 55%), linear-gradient(115deg, #152d3d, #244c61); box-shadow: 0 20px 50px -32px #142d3d; }
+.main-site-promo::after { content: ""; position: absolute; z-index: -1; width: 290px; height: 290px; border: 1px solid #ffffff16; border-radius: 50%; right: -80px; top: -120px; box-shadow: 0 0 0 45px #ffffff06, 0 0 0 90px #ffffff04; pointer-events: none; }
+.main-site-promo__copy { min-width: 0; }
+.main-site-promo__label { color: #b8cdd9; font-size: 11px; font-weight: 600; letter-spacing: .13em; }
+.main-site-promo h2 { margin: 12px 0 14px; font-size: clamp(34px, 5vw, 48px); font-weight: 650; line-height: 1.12; letter-spacing: -.045em; }
+.main-site-promo h2 span { color: #ffab75; }
+.main-site-promo p { margin: 0 0 8px; color: #f3f1ec; font-size: 16px; line-height: 1.7; }
+.main-site-promo small { color: #becbd3; font-size: 13px; line-height: 1.7; }
+.main-site-promo__link { flex-shrink: 0; display: inline-flex; justify-content: space-between; align-items: center; gap: 32px; min-height: 52px; padding: 14px 22px; border: 1px solid #ffd0ad; border-radius: 16px; background: #ffd5b7; color: #382416; font-size: 15px; font-weight: 650; transition: background .15s; }
+.main-site-promo__link:hover { background: #ffe4d1; }
+.main-site-promo__link:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
+.main-site-promo__link > span[aria-hidden] { font-size: 20px; }
+@media (max-width: 680px) {
+  .main-site-promo { flex-direction: column; align-items: stretch; gap: 24px; padding: 28px 24px; border-radius: 22px; }
+  .main-site-promo__link { width: 100%; }
 }

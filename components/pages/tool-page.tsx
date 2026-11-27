@@ -17,7 +17,7 @@ import { format, ui } from "@/lib/ui";
 
 const brand = { zh: siteName, en: "SecTools Security Toolkit" };
 
-function faqsFor(name: string, locale: Locale, everyday = false) {
+function faqsFor(locale: Locale, everyday = false) {
   if (everyday) return locale === "zh" ? [
     { question: "需要註冊或付費嗎？", answer: "不用，所有日常工具都可以直接免費使用。" },
     { question: "名單與結果會上傳嗎？", answer: "不會。抽籤名單與結果在目前頁面的記憶體中處理；倒計時狀態另外保存在這個分頁的 sessionStorage，以便重新整理後恢復。" },
@@ -27,19 +27,16 @@ function faqsFor(name: string, locale: Locale, everyday = false) {
     { question: "Are my lists or results uploaded?", answer: "No. Lists and results are processed in this page’s memory. The countdown also saves its state in this tab’s sessionStorage so it can recover after a reload." },
     { question: "Does fullscreen timing work on phones?", answer: "Browsers with the Fullscreen API use native fullscreen. Others use a viewport-filling display that hides site navigation. Keep the screen awake to avoid delayed alerts." },
   ];
-  if (locale === "en") {
-    return [
-      { question: `Does the ${name} upload my data?`, answer: "No. Tool input and results stay in the current tab. Navigation may load static site assets, but does not upload the data you enter." },
-      { question: `Is the ${name} free? Do I need an account?`, answer: `It's free with no account and no usage limits, like every other tool on SecTools.` },
-      { question: `Can I use the ${name} on mobile or offline?`, answer: "Yes. It works in mobile and desktop browsers and keeps working offline once the page has loaded. You can also self-host the open-source code on an internal network." },
-      { question: `Can I treat the ${name}'s results as a final verdict?`, answer: "Use them for triage and cross-checking. For important incidents, keep the original evidence and confirm with your formal verification or forensic process." },
-    ];
-  }
-  return [
-    { question: `${name}會上傳我的資料嗎？`, answer: "不會。工具輸入與結果留在目前的分頁。導覽可能讀取網站靜態資源，但不會上傳你輸入的內容。" },
-    { question: `${name}要付費或註冊嗎？`, answer: `都不用。${name}和 SecTools 資安工具箱裡的其他工具一樣，免費、免帳號，也沒有次數限制。` },
-    { question: `手機或離線環境可以用${name}嗎？`, answer: "可以。手機與電腦瀏覽器都能使用，頁面載入後斷網也能繼續運算。需要在內網使用，也可以從 GitHub 取得原始碼自行部署。" },
-    { question: `${name}的結果可以直接當作正式判定嗎？`, answer: "建議當作初步分析與交叉比對使用。重要事件請保留原始證據，並以正式的驗證或鑑識流程確認。" },
+  return locale === "zh" ? [
+    { question: "工具會上傳輸入嗎？", answer: "工具程式碼不會上傳輸入。正式網域另有託管服務載入的廣告與分析腳本；資料處理方式與本機儲存項目列在「關於與資料處理」。" },
+    { question: "需要付費或帳號嗎？", answer: "不用。檔案大小與執行時間的限制依工具而異，請參考輸入區的提示。" },
+    { question: "手機與離線環境可以使用嗎？", answer: "可用手機或電腦瀏覽器操作。離線前先載入工具並執行一次，確保運算資源已載入。內網部署則需包含完整的靜態檔案。" },
+    { question: "分析結果該如何使用？", answer: "可用於初步分析與交叉比對。正式報告或事件判定，仍應保留原始證據，依驗證或鑑識流程確認。" },
+  ] : [
+    { question: "Does the tool upload my input?", answer: "The tool code does not upload inputs. The hosted domain also loads advertising and analytics through its hosting service. See About & data handling for details and local storage use." },
+    { question: "Is payment or an account required?", answer: "No. File size and execution limits vary by tool; check the notes beside the input controls." },
+    { question: "Can I use it on mobile or offline?", answer: "Use a mobile or desktop browser. Before disconnecting, load the tool and run it once so its execution resources are available. Internal deployments need the complete set of static files." },
+    { question: "How should I use the results?", answer: "Use them for initial analysis and cross-checking. For reports or incident decisions, preserve the original evidence and confirm results through your verification or forensic process." },
   ];
 }
 
@@ -49,8 +46,8 @@ export function toolMetadata(slug: string, locale: Locale): Metadata {
   const tool = localizeTool(source, locale);
   const path = `/${slug}/`;
   const url = localePath(locale, path);
-  const title = locale === "en" ? `${tool.name} — Free Online Tool` : `${tool.name}｜線上 ${tool.altName}`;
-  const description = locale === "en" ? `${tool.description} Free, no sign-up, and your data stays in your browser.` : `${tool.description}免費、免註冊，資料只在你的瀏覽器處理，不會上傳。`;
+  const title = tool.name;
+  const description = tool.description;
   const keywords = locale === "en"
     ? [tool.name, `${tool.name} online`, `free ${tool.name.toLowerCase()}`, tool.category.name, ...tool.tags]
     : [tool.name, tool.altName, tool.category.name, ...tool.tags, `${tool.name} 線上工具`, `${tool.altName} online`, `${tool.name} 免費`, "繁體中文資安工具"];
@@ -73,7 +70,7 @@ export function ToolPage({ slug, locale }: { slug: string; locale: Locale }) {
   const { category, guide } = tool;
   const related = localizedRelated(source, locale, 6);
   const everyday = category.slug === "everyday";
-  const faqs = faqsFor(tool.name, locale, everyday);
+  const faqs = faqsFor(locale, everyday);
   const pageUrl = absoluteUrl(localePath(locale, `/${tool.slug}/`));
   const structuredData = [
     {
@@ -130,20 +127,20 @@ export function ToolPage({ slug, locale }: { slug: string; locale: Locale }) {
         <section className="container tool-guide">
           <div className="tool-guide__grid">
             <article>
-              <span className="section-kicker">HOW TO USE</span>
+
               <h2>{format(strings.howTo, tool.name)}</h2>
               <p>{guide.intro}</p>
               <ol>{guide.steps.map((step) => <li key={step}>{step}</li>)}</ol>
             </article>
             <article>
-              <span className="section-kicker">USE CASES</span>
+
               <h2>{format(strings.useCases, tool.name)}</h2>
               <ul>{guide.useCases.map((useCase) => <li key={useCase}>{useCase}</li>)}</ul>
               <p className="search-terms">{strings.relatedTerms}{tool.tags.join(locale === "en" ? ", " : "、")}</p>
             </article>
           </div>
           <div className="tool-faq">
-            <span className="section-kicker">FAQ</span>
+
             <h2>{format(strings.faqTitle, tool.name)}</h2>
             {faqs.map((faq) => <details key={faq.question}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
           </div>
@@ -152,7 +149,7 @@ export function ToolPage({ slug, locale }: { slug: string; locale: Locale }) {
         <WorkflowLinks locale={locale} toolSlug={tool.slug} />
         {guidesForTool(tool.slug).length > 0 && (
           <section className="container related-tools tool-guides-links" aria-labelledby="tool-guides">
-            <div className="section-heading"><div><span className="section-kicker">LEARN MORE</span><h2 id="tool-guides">{strings.guidesForTool}</h2></div></div>
+            <div className="section-heading"><div><h2 id="tool-guides">{strings.guidesForTool}</h2></div></div>
             <div className="related-grid">
               {guidesForTool(tool.slug).map((item) => (
                 <Link key={item.slug} href={localePath(locale, `/guides/${item.slug}/`)}>
@@ -165,12 +162,12 @@ export function ToolPage({ slug, locale }: { slug: string; locale: Locale }) {
           </section>
         )}
         {!everyday && <section className="container tool-notes">
-          <div><span className="section-kicker">SECURITY NOTE</span><h2>{strings.securityTitle}</h2></div>
+          <div><h2>{strings.securityTitle}</h2></div>
           <p>{strings.securityBody}</p>
         </section>}
         <section className="container related-tools" aria-labelledby="related-title">
           <div className="section-heading">
-            <div><span className="section-kicker">KEEP WORKING</span><h2 id="related-title">{strings.relatedTitle}</h2></div>
+            <div><h2 id="related-title">{strings.relatedTitle}</h2></div>
             <Link className="text-link" href={localePath(locale, `/categories/${category.slug}/`)}>{format(strings.viewCategory, category.name)}</Link>
           </div>
           <div className="related-grid">

@@ -6,13 +6,14 @@ import { localizedCategories, localizedTools } from "@/lib/content";
 import { localePath, type Locale } from "@/lib/i18n";
 import { toSummary } from "@/lib/search";
 import { format, ui } from "@/lib/ui";
+import { brandPaths } from "@/lib/brand";
 
 export function Brand({ locale = "zh" }: { locale?: Locale }) {
   const strings = ui[locale];
   return (
     <Link className="brand" href={localePath(locale, "/")} aria-label={strings.homeLabel}>
       <span className="brand-mark" aria-hidden="true">
-        <svg viewBox="4 8 56 44"><path className="arch-main" d="M17 39V29c0-8 6-14 14-14s14 6 14 14v10" /><path className="arch-side" d="M9 40V34c0-5 4-9 9-9M55 40v-6c0-5-4-9-9-9" /><path className="arch-base" d="M10 47h44" /></svg>
+        <svg viewBox="0 0 64 64"><path className="brand-mark__blue" d={brandPaths.blue} /><path className="brand-mark__orange" d={brandPaths.orange} /></svg>
       </span>
       <span className="brand-copy">
         <strong>SecTools</strong>
@@ -70,6 +71,15 @@ export function SiteFooter({ locale = "zh" }: { locale?: Locale }) {
   return (
     <footer className="site-footer">
       <div className="site-footer__inner">
+        <aside className="main-site-promo" aria-label={locale === "zh" ? "SecTools.tw 主站推廣" : "SecTools.tw promotion"}>
+          <div className="main-site-promo__copy">
+            <span className="main-site-promo__label">{locale === "zh" ? "主站推薦" : "FROM SECTOOLS.TW"}</span>
+            <h2>SecTools<span>.tw</span></h2>
+            <p>{locale === "zh" ? "資安事件、實作筆記，還有網頁小遊戲。" : "Security stories, practical guides and browser games."}</p>
+            <small>{locale === "zh" ? "工具用完了，也來主站逛逛。" : "Visit the main site. Articles are in Traditional Chinese."}</small>
+          </div>
+          <a className="main-site-promo__link" href="https://sectools.tw/?utm_source=tools.sectools.tw&utm_medium=referral&utm_campaign=footer_promo" target="_blank" rel="noopener noreferrer">{locale === "zh" ? "前往主站" : "Visit SecTools.tw"}<span aria-hidden="true">↗</span><span className="sr-only">{locale === "zh" ? "（另開新分頁）" : " (opens in a new tab)"}</span></a>
+        </aside>
         <div className="site-footer__intro">
           <Brand locale={locale} />
           <p>{format(strings.footerIntro, tools.length)}</p>

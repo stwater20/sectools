@@ -19,7 +19,7 @@ export function WorkflowLinks({ locale, toolSlug }: { locale: Locale; toolSlug?:
             <span className="workflow-card__icon" aria-hidden="true">{item.icon}</span>
             <h3>{item[locale].name}</h3>
             <p>{item[locale].outcome}</p>
-            <span className="workflow-card__action">{locale === "zh" ? "查看操作流程" : "Explore workflow"}</span>
+            <span className="workflow-card__action">{locale === "zh" ? "查看操作流程" : "Read the steps"}</span>
           </Link>
         ))}
       </div>
