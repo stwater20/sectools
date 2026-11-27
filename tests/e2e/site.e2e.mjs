@@ -329,6 +329,32 @@ await check("countdown resumes the final fraction of a second and corrects backg
   } finally { await clockContext.close(); }
 });
 
+await check("fullscreen fallback stays above floating overlays and exits cleanly", async () => {
+  const view = await ctx.newPage();
+  try {
+    await view.addInitScript(() => {
+      HTMLElement.prototype.requestFullscreen = async () => { throw new DOMException("Fullscreen unavailable", "NotAllowedError"); };
+    });
+    await view.goto(`${B}/countdown-timer/`, { waitUntil: "networkidle" });
+    await view.getByRole("button", { name: "全螢幕", exact: true }).click();
+    await view.locator(".timer-stage:popover-open").waitFor();
+    await view.evaluate(() => {
+      const overlay = document.createElement("div");
+      overlay.id = "test-floating-overlay";
+      overlay.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:red";
+      document.body.append(overlay);
+    });
+    assert.equal(await view.evaluate(() => document.querySelector(".timer-stage").contains(document.elementFromPoint(innerWidth / 2, innerHeight / 2))), true);
+    await view.getByRole("button", { name: "離開全螢幕", exact: true }).click();
+    assert.equal(await view.locator(".timer-stage:popover-open").count(), 0);
+    await view.evaluate(() => document.getElementById("test-floating-overlay").remove());
+    await view.getByRole("button", { name: "全螢幕", exact: true }).click();
+    await view.locator(".timer-stage:popover-open").waitFor();
+    await view.keyboard.press("Escape");
+    assert.equal(await view.locator(".timer-stage.is-presenting").count(), 0);
+  } finally { await view.close(); }
+});
+
 // --- Site navigation, search, and preferences ---
 const page = await ctx.newPage();
 await check("home deep link ?q=", async () => {

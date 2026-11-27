@@ -19,9 +19,10 @@ function useNow(active: boolean) {
 
 function usePresentation(ref: RefObject<HTMLDivElement | null>) {
   const [presenting, setPresenting] = useState(false);
+  const [fallback, setFallback] = useState(false);
   useEffect(() => {
-    const sync = () => setPresenting(document.fullscreenElement === ref.current);
-    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") setPresenting(false); };
+    const sync = () => { setPresenting(document.fullscreenElement === ref.current); setFallback(false); };
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") { setPresenting(false); setFallback(false); } };
     document.addEventListener("fullscreenchange", sync);
     document.addEventListener("keydown", escape);
     return () => { document.removeEventListener("fullscreenchange", sync); document.removeEventListener("keydown", escape); };
@@ -32,17 +33,27 @@ function usePresentation(ref: RefObject<HTMLDivElement | null>) {
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = previous; };
   }, [presenting]);
+  useEffect(() => {
+    const element = ref.current;
+    if (!presenting || !fallback || !element?.showPopover) return;
+    // The browser top layer stays above fixed third-party banners in embedded browsers.
+    element.showPopover();
+    return () => { if (element.matches(":popover-open")) element.hidePopover(); };
+  }, [presenting, fallback, ref]);
   async function toggle() {
     if (presenting) {
       if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
       setPresenting(false);
+      setFallback(false);
     } else {
       setPresenting(true);
-      // Browsers without Fullscreen API still get an uncluttered viewport-sized display.
-      await ref.current?.requestFullscreen?.().catch(() => {});
+      try {
+        if (!ref.current?.requestFullscreen) { setFallback(true); return; }
+        await ref.current.requestFullscreen();
+      } catch { setFallback(true); }
     }
   }
-  return { presenting, toggle };
+  return { presenting, fallback, toggle };
 }
 
 type Timer = { deadline: number | null; remaining: number; total: number; started: boolean; title: string };
@@ -62,7 +73,7 @@ export function CountdownTool() {
   const audio = useRef<AudioContext | null>(null);
   const sounded = useRef<number | null>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const { presenting, toggle } = usePresentation(stage);
+  const { presenting, fallback, toggle } = usePresentation(stage);
   const now = useNow(timer.deadline !== null);
   const configuredMs = (Number(minutes) * 60 + Number(seconds)) * 1000;
   const left = timer.started ? countdownRemaining(timer.deadline, timer.remaining, now) : (Number.isFinite(configuredMs) ? Math.min(86400000, Math.max(0, configuredMs)) : 0);
@@ -125,7 +136,7 @@ export function CountdownTool() {
   const status = finished ? (zh ? "時間到，請停筆" : "Time is up") : running ? (zh ? "計時中" : "Running") : timer.started ? (zh ? "已暫停" : "Paused") : (zh ? "準備開始" : "Ready");
   const endsAt = timer.deadline ? new Date(timer.deadline).toLocaleTimeString(zh ? "zh-TW" : "en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }) : null;
   return <div className="daily-workspace">
-    <div ref={stage} className={`timer-stage ${presenting ? "is-presenting" : ""} ${finished ? "is-finished" : warning ? "is-warning" : ""}`}>
+    <div ref={stage} popover={fallback ? "manual" : undefined} className={`timer-stage ${presenting ? "is-presenting" : ""} ${finished ? "is-finished" : warning ? "is-warning" : ""}`}>
       <div className="timer-stage__top"><span>SECTOOLS / TIMER</span><button type="button" onClick={toggle}>{presenting ? (zh ? "離開全螢幕" : "Exit fullscreen") : (zh ? "全螢幕" : "Fullscreen")}</button></div>
       <div className="timer-stage__face"><p className="timer-stage__title">{title || (zh ? "考試倒計時" : "Exam countdown")}</p><div className="timer-digits" role="timer" aria-label={zh ? "剩餘時間" : "Time remaining"}>{!timer.started && mode === "end" ? "--:--:--" : formatElapsed(Math.ceil(left / 1000) * 1000)}</div><p className="timer-status" role="status">{status}</p><span className="timer-end">{endsAt ? `${zh ? "結束時間" : "Ends at"} ${endsAt}` : timer.started ? (zh ? "按繼續恢復計時" : "Resume when you are ready") : (zh ? "準備好後，按下開始" : "Start when you are ready")}</span></div>
       <progress max={timer.total || 1} value={timer.started ? left : 1} aria-label={zh ? "剩餘比例" : "Time remaining progress"} />
@@ -145,12 +156,12 @@ export function StopwatchTool() {
   const [elapsed, setElapsed] = useState(0);
   const [laps, setLaps] = useState<number[]>([]);
   const stage = useRef<HTMLDivElement>(null);
-  const { presenting, toggle } = usePresentation(stage);
+  const { presenting, fallback, toggle } = usePresentation(stage);
   const now = useNow(startedAt !== null);
   const current = elapsed + (startedAt === null ? 0 : Math.max(0, now - startedAt));
   function stop() { setElapsed(elapsed + Date.now() - startedAt!); setStartedAt(null); }
   return <div className="daily-workspace">
-    <div ref={stage} className={`timer-stage ${presenting ? "is-presenting" : ""}`}><div className="timer-stage__top"><span>SECTOOLS / STOPWATCH</span><button type="button" onClick={toggle}>{presenting ? (zh ? "離開全螢幕" : "Exit fullscreen") : (zh ? "全螢幕" : "Fullscreen")}</button></div><div className="timer-stage__face"><p className="timer-stage__title">{zh ? "碼錶" : "Stopwatch"}</p><div className="timer-digits timer-digits--stopwatch" role="timer">{formatElapsed(current, true)}</div><p className="timer-status" role="status">{startedAt !== null ? (zh ? "計時中" : "Running") : (zh ? "已停止" : "Stopped")}</p></div><div className="timer-controls"><button type="button" onClick={startedAt === null ? () => setStartedAt(Date.now()) : stop}>{startedAt === null ? (zh ? "開始" : "Start") : (zh ? "暫停" : "Pause")}</button><button type="button" disabled={startedAt === null || laps.length >= 100} onClick={() => setLaps([...laps, elapsed + Date.now() - startedAt!])}>{zh ? "記圈" : "Lap"}</button><button type="button" onClick={() => { setStartedAt(null); setElapsed(0); setLaps([]); }}>{zh ? "重設" : "Reset"}</button></div></div>
+    <div ref={stage} popover={fallback ? "manual" : undefined} className={`timer-stage ${presenting ? "is-presenting" : ""}`}><div className="timer-stage__top"><span>SECTOOLS / STOPWATCH</span><button type="button" onClick={toggle}>{presenting ? (zh ? "離開全螢幕" : "Exit fullscreen") : (zh ? "全螢幕" : "Fullscreen")}</button></div><div className="timer-stage__face"><p className="timer-stage__title">{zh ? "碼錶" : "Stopwatch"}</p><div className="timer-digits timer-digits--stopwatch" role="timer">{formatElapsed(current, true)}</div><p className="timer-status" role="status">{startedAt !== null ? (zh ? "計時中" : "Running") : (zh ? "已停止" : "Stopped")}</p></div><div className="timer-controls"><button type="button" onClick={startedAt === null ? () => setStartedAt(Date.now()) : stop}>{startedAt === null ? (zh ? "開始" : "Start") : (zh ? "暫停" : "Pause")}</button><button type="button" disabled={startedAt === null || laps.length >= 100} onClick={() => setLaps([...laps, elapsed + Date.now() - startedAt!])}>{zh ? "記圈" : "Lap"}</button><button type="button" onClick={() => { setStartedAt(null); setElapsed(0); setLaps([]); }}>{zh ? "重設" : "Reset"}</button></div></div>
     <section className="daily-settings"><h2>{zh ? "分段紀錄" : "Split times"}<span>{laps.length} / 100</span></h2>{laps.length ? <><ol className="lap-list">{laps.map((lap, index) => <li key={index}><span>{String(index + 1).padStart(2, "0")}</span><strong>{formatElapsed(lap, true)}</strong><small>+{formatElapsed(lap - (laps[index - 1] ?? 0), true)}</small></li>).reverse()}</ol><CopyButton value={laps.map((lap, index) => `${index + 1}\t${formatElapsed(lap, true)}\t${formatElapsed(lap - (laps[index - 1] ?? 0), true)}`).join("\n")} /></> : <p className="daily-note">{zh ? "開始計時後按「記圈」，記錄每段與累計時間。最多 100 筆，可複製到試算表。" : "Press Lap while running to record split and total times. Save up to 100 laps and copy them to a spreadsheet."}</p>}<p className="daily-note">{zh ? "重新整理或關閉頁面會清除碼錶紀錄。" : "Reloading or closing this page clears the stopwatch."}</p></section>
   </div>;
 }

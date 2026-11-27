@@ -2,9 +2,9 @@
 
 **🌐 [tools.sectools.tw](https://tools.sectools.tw/)（繁體中文） · [tools.sectools.tw/en](https://tools.sectools.tw/en/)（English）**
 
-65 個免費瀏覽器工具，涵蓋資安分析、CTF 解題與課堂日常用途。提供繁體中文與英文介面，免註冊、無廣告，工具輸入在本機處理。
+65 個免費瀏覽器工具，涵蓋資安分析、CTF 解題與課堂日常用途。提供繁體中文與英文介面，免註冊，工具輸入在本機處理。
 
-> **English:** 65 free browser tools for security analysis, CTF challenges and everyday use, including fullscreen exam timers, a stopwatch, random draws, team generation and dice. Available in Traditional Chinese and English. No account, ads or uploads.
+> **English:** 65 free browser tools for security analysis, CTF challenges and everyday use, including fullscreen exam timers, a stopwatch, random draws, team generation and dice. Available in Traditional Chinese and English. No account or uploads.
 
 快速入口：[日常工具](https://tools.sectools.tw/categories/everyday/) · [考試倒計時](https://tools.sectools.tw/countdown-timer/) · [CTF 學習路徑](https://tools.sectools.tw/learn/) · [操作教學](https://tools.sectools.tw/guides/)
 
@@ -37,7 +37,7 @@
 
 **考試使用：** 輸入標題與時長，按開始後切換全螢幕。結束會顯示「時間到，請停筆」，預設不出聲。指定結束時間使用裝置的本地時間，須晚於現在且在今天之內。暫停後繼續會延後實際結束時間。
 
-倒計時以絕對結束時間計算，不靠累加背景計時器的 tick；切回分頁時會校正剩餘時間。同一分頁重新整理可從 `sessionStorage` 恢復。考試時仍須保持裝置與螢幕開啟，休眠可能延遲聲音提醒。不支援原生 Fullscreen API 的瀏覽器會改用滿版顯示，可用頁面按鈕退出。
+倒計時以絕對結束時間計算，不靠累加背景計時器的 tick；切回分頁時會校正剩餘時間。同一分頁重新整理可從 `sessionStorage` 恢復。考試時仍須保持裝置與螢幕開啟，休眠可能延遲聲音提醒。不支援原生 Fullscreen API 的瀏覽器會改用滿版顯示，支援 Popover API 時進入瀏覽器最上層，避免一般浮動橫幅遮擋。可用頁面按鈕或 Escape 退出。
 
 抽籤與骰子使用 Web Crypto 亂數及 rejection sampling，分組使用 Fisher–Yates 洗牌。各組人數最多差一人；完全同名視為同一項，請用座號區分。碼錶、名單與骰子紀錄不持久保存，重新整理即清除。
 
@@ -104,7 +104,7 @@ Repo 已包含 `.github/workflows/deploy-pages.yml`。推送到 `main` 後：
 
 ## 安全模型
 
-- Repo 原始碼不使用第三方 CDN、字型、追蹤器或遠端腳本；Cloudflare edge 功能若注入額外腳本，需在 Cloudflare 端另行治理。
+- Repo 原始碼不使用第三方 CDN、字型、追蹤器或遠端腳本。正式網域目前可觀察到 Cloudflare Zaraz 注入 AdSense 與分析腳本；這些設定不受 Git 管理，需由網站管理者在 Cloudflare 端停用或調整。
 - 使用 Web Crypto API 處理 Hash、HMAC 與密碼學安全亂數。
 - 資料分析工具各有輸入大小與運算限制；日常抽籤最多 1,000 項／100,000 字元，骰子最多 20 顆。
 - 不使用 `innerHTML` 呈現使用者輸入；結果一律當作純文字。
