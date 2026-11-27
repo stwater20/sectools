@@ -357,6 +357,11 @@ await check("fullscreen fallback stays above floating overlays and exits cleanly
 
 // --- Site navigation, search, and preferences ---
 const page = await ctx.newPage();
+await check("glass navigation retains backdrop blur in the production CSS", async () => {
+  await page.goto(B);
+  const blur = await page.locator(".site-header").evaluate((el) => getComputedStyle(el).backdropFilter);
+  assert.ok(blur.includes("blur("), `expected a blurred navigation surface, got ${blur}`);
+});
 await check("home deep link ?q=", async () => {
   await page.goto(`${B}/?q=jwt`, { waitUntil: "networkidle" });
   await page.waitForFunction(() => document.querySelector("#tool-search")?.value === "jwt");

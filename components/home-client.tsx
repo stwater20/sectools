@@ -151,8 +151,21 @@ export function HomeClient({ tools, categories, locale, children }: { tools: Too
     <>
       <section className="container home-intro" aria-labelledby="home-title">
         <div className="home-intro__heading">
-          <div><h1 id="home-title">{strings.heading}</h1><p>{strings.description}</p></div>
-          <div className="home-intro__meta"><span>{fill(strings.summary, tools.length)}</span><span>{strings.privacy}</span></div>
+          <div>
+            <span className="home-intro__eyebrow">SECTOOLS / ONLINE TOOLKIT</span>
+            <h1 id="home-title">{strings.heading}</h1><p>{strings.description}</p>
+            <div className="home-intro__meta"><span>{fill(strings.summary, tools.length)}</span><span>{strings.privacy}</span></div>
+          </div>
+          <div className="home-shortcuts">
+            <Link className="home-shortcut" href={localePath(locale, "/countdown-timer/")}>
+              <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="16"/><path d="M24 18v10l6 4M19 5h10M24 5v6M36 12l4 4"/></svg>
+              <strong>{locale === "en" ? "Timer" : "全螢幕計時"}</strong><small>{locale === "en" ? "Classroom & focus ↗" : "考試・專注 ↗"}</small>
+            </Link>
+            <Link className="home-shortcut" href={localePath(locale, "/learn/")}>
+              <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="8" width="38" height="32" rx="8"/><path d="m14 20 6 5-6 5M25 30h9M5 15h38"/></svg>
+              <strong>{locale === "en" ? "Learn CTF" : "CTF 練習"}</strong><small>{locale === "en" ? "Learn by solving ↗" : "從第一題開始 ↗"}</small>
+            </Link>
+          </div>
         </div>
         <div className="home-inputs">
           <div className="home-search-panel">
