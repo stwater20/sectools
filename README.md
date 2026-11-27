@@ -1,12 +1,16 @@
-# SecTools 資安工具箱 · Security Toolkit
+# SecTools · 資安、CTF 與日常工具
 
 **🌐 [tools.sectools.tw](https://tools.sectools.tw/)（繁體中文） · [tools.sectools.tw/en](https://tools.sectools.tw/en/)（English）**
 
-61 個免費線上資安與 CTF 工具，全部在瀏覽器本機運算：JWT 解碼／驗簽／偽造、Hash、CIDR、CVSS、IOC、PCAP、RSA 自動求解、Vigenère 破解、LSB 隱寫、QR 解碼、binwalk 式隱藏檔案掃描……免註冊、無廣告、不追蹤，輸入資料不會離開你的電腦。
+65 個免費瀏覽器工具，涵蓋資安分析、CTF 解題與課堂日常用途。提供繁體中文與英文介面，免註冊、無廣告，工具輸入在本機處理。
 
-> **English:** 61 free online security and CTF tools that run entirely in your browser — JWT decode/verify/forge, hashing, CIDR, CVSS, IOC extraction, PCAP summaries, an RSA auto-solver, a Vigenère cracker, LSB steganography, QR decoding and a binwalk-style embedded file scanner, a CyberChef-style recipe chain, AES/DES/RC4, ZIP and PNG repair, EXIF/GPS, audio spectrograms, and PHP/pickle deserialization analysis. No sign-up, no ads, no tracking; your input never leaves your machine. A privacy-first alternative to pasting secrets into online tools, inspired by CyberChef, dCode, RsaCtfTool, Stegsolve and binwalk.
+> **English:** 65 free browser tools for security analysis, CTF challenges and everyday use, including fullscreen exam timers, a stopwatch, random draws, team generation and dice. Available in Traditional Chinese and English. No account, ads or uploads.
+
+快速入口：[日常工具](https://tools.sectools.tw/categories/everyday/) · [考試倒計時](https://tools.sectools.tw/countdown-timer/) · [CTF 學習路徑](https://tools.sectools.tw/learn/) · [操作教學](https://tools.sectools.tw/guides/)
 
 ## 目前工具
+
+- 日常工具：全螢幕倒計時、線上碼錶、隨機抽籤與平均分組、骰子與擲硬幣
 
 - 編碼與雜湊：Base64、URL Codec、Hash、HMAC、SRI
 - 密碼與驗證：JWT Decoder、JWT/JWK Signature Verifier、安全密碼產生器、密碼強度檢查、TOTP/HOTP 驗證碼
@@ -20,22 +24,41 @@
 
 首頁的「智慧貼上」可以直接貼上 JWT、雜湊、Base64、IP、網址、郵件標頭等資料，或拖放圖片、ZIP、音檔、PCAP，會自動判斷該用哪個工具並帶入內容開啟（資料只在分頁記憶體中傳遞，不進網址也不送出）。頂部搜尋框與 Ctrl + K 也能辨識貼上的資料。
 
-每個工具都有中英文獨立靜態網址（`/<tool>/` 與 `/en/<tool>/`）、SEO metadata、hreflang、結構化資料與安全使用提醒。
+每個工具都有中英文獨立靜態網址（`/<tool>/` 與 `/en/<tool>/`）、SEO metadata、hreflang、分享預覽圖與結構化資料。操作說明與 FAQ 依資安或日常用途區分。
+
+## 日常工具
+
+| 工具 | 功能 | English |
+|---|---|---|
+| [全螢幕倒計時](https://tools.sectools.tw/countdown-timer/) | 大字投影、自訂標題、1 秒至 24 小時、今天指定結束時間、暫停／繼續、預設靜音、可選提示音 | [Fullscreen timer](https://tools.sectools.tw/en/countdown-timer/) |
+| [線上碼錶](https://tools.sectools.tw/stopwatch/) | 全螢幕、百分之一秒顯示、100 筆記圈、累計與單段時間、複製紀錄 | [Stopwatch](https://tools.sectools.tw/en/stopwatch/) |
+| [隨機抽籤與分組](https://tools.sectools.tw/random-picker/) | 一行一個名稱、去除重複、排除已抽中者、平均分組、複製結果，最多 1,000 項 | [Random picker](https://tools.sectools.tw/en/random-picker/) |
+| [骰子與擲硬幣](https://tools.sectools.tw/dice-roller/) | D4／D6／D8／D10／D12／D20／D100、硬幣、一次 1–20 顆、加總、最近 10 次紀錄 | [Dice & coins](https://tools.sectools.tw/en/dice-roller/) |
+
+**考試使用：** 輸入標題與時長，按開始後切換全螢幕。結束會顯示「時間到，請停筆」，預設不出聲。指定結束時間使用裝置的本地時間，須晚於現在且在今天之內。暫停後繼續會延後實際結束時間。
+
+倒計時以絕對結束時間計算，不靠累加背景計時器的 tick；切回分頁時會校正剩餘時間。同一分頁重新整理可從 `sessionStorage` 恢復。考試時仍須保持裝置與螢幕開啟，休眠可能延遲聲音提醒。不支援原生 Fullscreen API 的瀏覽器會改用滿版顯示，可用頁面按鈕退出。
+
+抽籤與骰子使用 Web Crypto 亂數及 rejection sampling，分組使用 Fisher–Yates 洗牌。各組人數最多差一人；完全同名視為同一項，請用座號區分。碼錶、名單與骰子紀錄不持久保存，重新整理即清除。
+
+實作：`components/daily-tools.tsx`；時間與隨機運算：`lib/daily-utils.ts`。
 
 ## CTF 學習區
 
-`/learn/` 與 `/en/learn/` 提供原創入門路徑：Base64、Caesar／ROT13、JWT Claims、URL＋Base64 多層編碼。每關都有題目、逐步提示、工具帶入、返回題目連結、Flag 驗證與可展開的解題說明。完成進度只存關卡 slug 於本機，不保存提交內容。答案驗證為公開的前端練習，並非競賽評分系統。
+[繁體中文學習區](https://tools.sectools.tw/learn/) 與 [English learning path](https://tools.sectools.tw/en/learn/) 提供原創入門路徑：Base64、Caesar／ROT13、JWT Claims、URL＋Base64 多層編碼。每關都有題目、逐步提示、工具帶入、返回題目連結、Flag 驗證與可展開的解題說明。完成進度只存關卡 slug 於本機，不保存提交內容。答案驗證為公開的前端練習，並非競賽評分系統。
 
 教材在 `lib/learning.ts`；新增關卡需補齊中英文內容、有效工具 slug 與對應測試。`/workflows/<slug>/` 另提供編碼辨識、可疑連結、JWT 除錯、檔案初判的情境入口。兩種內容均列入 sitemap、llms.txt 與站內導覽。
 
 ## 網站功能
+
+- **首頁與日常工具設計**：首頁以搜尋、資料辨識與工具目錄為主，側欄收錄 CTF 練習與教學；日常工具另有大字計時面板、抽籤結果區與可視化骰子，支援手機與明暗模式。
 
 - **全站快速搜尋**：任何頁面按 `Ctrl/⌘ + K`（或 `/`）開啟搜尋面板，支援中英文、多關鍵字與方向鍵操作。
 - **可分享的篩選網址**：首頁搜尋與分類會同步到網址，例如 `/?q=jwt`、`/?category=ctf`，保留 `SearchAction` 語意標記（Google 已停止顯示 Sitelinks Search Box）。
 - **分類頁**：`/categories/<slug>/` 為每個分類提供獨立介紹與工具清單，並列入 sitemap。
 - **收藏與最近使用**：首頁卡片與工具頁皆可收藏；造訪工具頁會自動記入最近使用（僅存 slug 於 localStorage）。
 - **深色模式**：預設跟隨系統，可手動切換並記住選擇。
-- **中英雙語**：`/en/` 提供完整英文版（含每個工具的操作介面）。工具介面以 `t("中文")` 呼叫翻譯，英文字典在 `lib/i18n-en.ts`；頁面內容在 `lib/content-en.ts`。
+- **中英雙語**：`/en/` 提供完整英文版（含每個工具的操作介面）。工具介面使用 `t("中文")` 與 `lib/i18n-en.ts` 字典，或依 `useLocale()` 提供明確的雙語文案（日常工具）；頁面內容在 `lib/content-en.ts`。
 - **曝光**：`/llms.txt` 給 AI 搜尋與助理、部署後自動通知 IndexNow（Bing 等），並可用 repository variables 設定 Google／Bing 驗證碼。詳見 [docs/GROWTH.md](docs/GROWTH.md)。
 - **SEO**：每頁具 canonical、Open Graph／Twitter、`WebApplication`／`BreadcrumbList`／`FAQPage`／`ItemList` 結構化資料、Web App Manifest 與 sitemap。
 
@@ -61,7 +84,13 @@ npx playwright install chromium   # 第一次執行時
 npm run test:e2e
 ```
 
-靜態輸出位於 `out/`。
+只測新增的日常工具（仍須先完成 build）：
+
+```bash
+E2E_FILTER='tool (countdown-timer|stopwatch|random-picker|dice-roller)' npm run test:e2e
+```
+
+測試涵蓋倒數到時、暫停／恢復、重新整理復原、全螢幕退出、記圈、抽籤排除與分組、骰子範圍及加總。單元測試另驗證背景延遲下的時間計算、亂數拒絕取樣與分組完整性。靜態輸出位於 `out/`。
 
 ## GitHub Pages
 
@@ -77,9 +106,9 @@ Repo 已包含 `.github/workflows/deploy-pages.yml`。推送到 `main` 後：
 
 - Repo 原始碼不使用第三方 CDN、字型、追蹤器或遠端腳本；Cloudflare edge 功能若注入額外腳本，需在 Cloudflare 端另行治理。
 - 使用 Web Crypto API 處理 Hash、HMAC 與密碼學安全亂數。
-- 所有輸入限制為 2 MB，避免意外貼入大型資料造成瀏覽器卡住。
+- 資料分析工具各有輸入大小與運算限制；日常抽籤最多 1,000 項／100,000 字元，骰子最多 20 顆。
 - 不使用 `innerHTML` 呈現使用者輸入；結果一律當作純文字。
-- 收藏與最近使用只存工具 slug，不保存工具輸入或結果。
+- 收藏與最近使用只存工具 slug；CTF 進度只存關卡 slug。倒計時的標題、時長與執行狀態存於該分頁的 `sessionStorage`，重設可清除有效計時。其他日常工具的輸入與結果僅留在記憶體。
 
 GitHub Pages 無法自訂 HTTP response headers。請在自訂網域前方的 Cloudflare / reverse proxy 設定 CSP、HSTS、Permissions-Policy 等 response headers；不要使用 HTML `<meta http-equiv="Content-Security-Policy">`，Cloudflare 的自動 nonce／分析功能可能改寫該標籤並阻止 Next.js hydration。建議加入：
 
@@ -95,11 +124,12 @@ Cloudflare 端也應關閉 Zaraz 與 Web Analytics 自動注入，避免加入�
 ## 新增工具
 
 1. 在 `lib/tool-catalog.ts` 加入工具 metadata（分類需已存在於 `categories`；新增分類時一併填寫 `slug`、`summary` 與 `intro`）。
-2. 在 `components/tool-workbench.tsx` 實作純前端操作介面。
-3. 將可測試的核心運算放進 `lib/tool-utils.ts`，補上測試。
-4. 在 `lib/content-en.ts` 加入英文頁面內容；工具介面的中文字串用 `t()` 包起來，並在 `lib/i18n-en.ts` 補上英文（單元測試會檢查是否漏翻）。
+2. 實作純前端元件並在 `components/tool-workbench.tsx` 註冊；日常工具集中於 `components/daily-tools.tsx`。
+3. 將可測試的核心運算放進適當的 `lib/*-utils.ts`，補上測試。
+4. 在 `lib/content-en.ts` 加入英文頁面內容，並補齊介面雙語文案（字典或 `useLocale()`）。瀏覽器測試會檢查英文工具是否殘留中文。
 5. 在 `tests/e2e/site.e2e.mjs` 的 `specs` 加入該工具的瀏覽器測試（中英文頁面都會跑）。
-6. 執行 `npm run check` 與 `npm run test:e2e`。
+6. 依下方「分享預覽圖」產生新工具的中英文圖片。
+7. 更新 README 工具數量與功能說明，執行 `npm run check` 與 `npm run test:e2e`。
 
 ## 授權
 

@@ -17,17 +17,26 @@ import { format, ui } from "@/lib/ui";
 
 const brand = { zh: siteName, en: "SecTools Security Toolkit" };
 
-function faqsFor(name: string, locale: Locale) {
+function faqsFor(name: string, locale: Locale, everyday = false) {
+  if (everyday) return locale === "zh" ? [
+    { question: "需要註冊或付費嗎？", answer: "不用，所有日常工具都可以直接免費使用。" },
+    { question: "名單與結果會上傳嗎？", answer: "不會。抽籤名單與結果在目前頁面的記憶體中處理；倒計時狀態另外保存在這個分頁的 sessionStorage，以便重新整理後恢復。" },
+    { question: "手機可以全螢幕計時嗎？", answer: "支援 Fullscreen API 的瀏覽器可進入原生全螢幕；其他瀏覽器會以滿版模式隱藏網站導覽。請保持螢幕開啟，避免休眠延遲提示。" },
+  ] : [
+    { question: "Is an account or payment required?", answer: "No. All everyday tools are free and ready to use." },
+    { question: "Are my lists or results uploaded?", answer: "No. Lists and results are processed in this page’s memory. The countdown also saves its state in this tab’s sessionStorage so it can recover after a reload." },
+    { question: "Does fullscreen timing work on phones?", answer: "Browsers with the Fullscreen API use native fullscreen. Others use a viewport-filling display that hides site navigation. Keep the screen awake to avoid delayed alerts." },
+  ];
   if (locale === "en") {
     return [
-      { question: `Does the ${name} upload my data?`, answer: "No. The tool makes no network requests; your input and results exist only in the current tab. Open the Network panel in DevTools to verify." },
+      { question: `Does the ${name} upload my data?`, answer: "No. Tool input and results stay in the current tab. Navigation may load static site assets, but does not upload the data you enter." },
       { question: `Is the ${name} free? Do I need an account?`, answer: `It's free with no account and no usage limits, like every other tool on SecTools.` },
       { question: `Can I use the ${name} on mobile or offline?`, answer: "Yes. It works in mobile and desktop browsers and keeps working offline once the page has loaded. You can also self-host the open-source code on an internal network." },
       { question: `Can I treat the ${name}'s results as a final verdict?`, answer: "Use them for triage and cross-checking. For important incidents, keep the original evidence and confirm with your formal verification or forensic process." },
     ];
   }
   return [
-    { question: `${name}會上傳我的資料嗎？`, answer: "不會。工具不會發出任何網路請求，輸入與結果只存在目前的分頁。打開開發者工具的 Network 面板，就能自己確認。" },
+    { question: `${name}會上傳我的資料嗎？`, answer: "不會。工具輸入與結果留在目前的分頁。導覽可能讀取網站靜態資源，但不會上傳你輸入的內容。" },
     { question: `${name}要付費或註冊嗎？`, answer: `都不用。${name}和 SecTools 資安工具箱裡的其他工具一樣，免費、免帳號，也沒有次數限制。` },
     { question: `手機或離線環境可以用${name}嗎？`, answer: "可以。手機與電腦瀏覽器都能使用，頁面載入後斷網也能繼續運算。需要在內網使用，也可以從 GitHub 取得原始碼自行部署。" },
     { question: `${name}的結果可以直接當作正式判定嗎？`, answer: "建議當作初步分析與交叉比對使用。重要事件請保留原始證據，並以正式的驗證或鑑識流程確認。" },
@@ -63,12 +72,13 @@ export function ToolPage({ slug, locale }: { slug: string; locale: Locale }) {
   const tool = localizeTool(source, locale);
   const { category, guide } = tool;
   const related = localizedRelated(source, locale, 6);
-  const faqs = faqsFor(tool.name, locale);
+  const everyday = category.slug === "everyday";
+  const faqs = faqsFor(tool.name, locale, everyday);
   const pageUrl = absoluteUrl(localePath(locale, `/${tool.slug}/`));
   const structuredData = [
     {
       "@context": "https://schema.org", "@type": "WebApplication", name: tool.name, alternateName: tool.altName, url: pageUrl,
-      applicationCategory: "SecurityApplication", operatingSystem: "Any", browserRequirements: "Requires JavaScript", inLanguage: htmlLang[locale],
+      applicationCategory: everyday ? "UtilitiesApplication" : "SecurityApplication", operatingSystem: "Any", browserRequirements: "Requires JavaScript", inLanguage: htmlLang[locale],
       isAccessibleForFree: true, featureList: tool.tags, description: tool.description,
       offers: { "@type": "Offer", price: "0", priceCurrency: locale === "en" ? "USD" : "TWD" },
       publisher: { "@type": "Organization", name: "SecTools.tw", url: "https://sectools.tw/" },
@@ -88,7 +98,7 @@ export function ToolPage({ slug, locale }: { slug: string; locale: Locale }) {
   ];
 
   return (
-    <div className="page-shell tool-page">
+    <div className={`page-shell tool-page ${everyday ? "daily-page" : ""}`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />
       <SiteHeader compact locale={locale} path={`/${tool.slug}/`} />
       <main id="main">
@@ -154,10 +164,10 @@ export function ToolPage({ slug, locale }: { slug: string; locale: Locale }) {
             </div>
           </section>
         )}
-        <section className="container tool-notes">
+        {!everyday && <section className="container tool-notes">
           <div><span className="section-kicker">SECURITY NOTE</span><h2>{strings.securityTitle}</h2></div>
           <p>{strings.securityBody}</p>
-        </section>
+        </section>}
         <section className="container related-tools" aria-labelledby="related-title">
           <div className="section-heading">
             <div><span className="section-kicker">KEEP WORKING</span><h2 id="related-title">{strings.relatedTitle}</h2></div>

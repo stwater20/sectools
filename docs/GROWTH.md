@@ -34,7 +34,7 @@
 也把 GitHub repo 的 **About** 填上網址，並加上 topics：`ctf-tools`、`security-tools`、`cyberchef-alternative`、`jwt`、`steganography`、`rsa`、`privacy`、`nextjs`。
 
 ### 3. 發布與社群（集中在同一週，效果最好）
-- **Hacker News**：`Show HN: 61 security/CTF tools that run entirely in your browser`，強調「不上傳」與開源。
+- **Hacker News**：`Show HN: Browser-local security, CTF and everyday tools`，強調「不上傳」與開源。
 - **Reddit**：r/securityCTF、r/cybersecurity、r/netsec（遵守自我推廣規則，先貢獻內容）、r/webdev。
 - **Product Hunt**：準備 5 張截圖（首頁、RSA 求解、LSB 隱寫、深色模式、手機）。
 - **X／Mastodon（infosec.exchange）**：每天介紹一個工具，附 GIF 示範。
@@ -56,7 +56,8 @@
 
 ## 本輪改善與驗證方式（2026-11-27）
 
-- 首頁縮短介紹區，桌面上並排呈現智慧貼上；以問題導向的情境入口與 CTF 學習區引導第一次操作。
+- 首頁改為搜尋、資料辨識與工具目錄，移除大型宣傳區與假視窗；桌面側欄收錄 CTF 練習及操作教學。
+- 新增日常工具分類與 4 個工具（倒計時、碼錶、抽籤／分組、骰子／硬幣），中英共 10 個頁面，導覽可直接進入；每個工具都有操作說明、對應 FAQ 與分享圖。
 - 新增 4 個原創 CTF 關卡及學習首頁，中英共 10 頁。提示按需揭露、解答預設收合、工具可帶入題目並返回提交，完成進度只存本機。
 - 新增 4 個中英情境教學，共 8 頁，從首頁、相關工具頁、sitemap 與 llms.txt 互相連結。
 - 根據瀏覽器或已儲存的語系偏好提供切換提示；不強制重新導向，並保留對應頁面。

@@ -1,5 +1,6 @@
 "use client";
 
+import { CountdownTool, StopwatchTool, RandomPickerTool, DiceTool } from "@/components/daily-tools";
 import { useLocale, useT } from "@/components/locale";
 import { useMemo, useState } from "react";
 import { CopyButton, ErrorNotice, FileDropField, TextArea } from "@/components/tool-ui";
@@ -588,6 +589,10 @@ export function ToolWorkbench({ slug }: { slug: string }) {
     case "recipe-chain": return <RecipeTool />;
     case "php-unserialize": return <PhpSerializeTool />;
     case "pickle-analyzer": return <PickleTool />;
+    case "countdown-timer": return <CountdownTool />;
+    case "stopwatch": return <StopwatchTool />;
+    case "random-picker": return <RandomPickerTool />;
+    case "dice-roller": return <DiceTool />;
     default: return null;
   }
 }

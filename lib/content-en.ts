@@ -4,6 +4,13 @@ type Guide = { intro: string; steps: [string, string, string]; useCases: [string
 type ToolCopy = { description: string } & Guide;
 
 export const categoriesEn: Record<string, { name: string; title: string; summary: string; intro: string; useCase: string }> = {
+  everyday: {
+  "name": "Everyday",
+  "title": "Everyday, Classroom & Activity Tools",
+  "summary": "Fullscreen timers, a stopwatch, random draws, teams and dice for exams, study and games.",
+  "intro": "Project the remaining exam time, record rehearsal splits, draw classroom names or create teams. These everyday tools run in your browser without an account. Lists stay on your device, with fullscreen displays for shared rooms.",
+  "useCase": "Time exams and presentations, organize classroom activities and play games."
+},
   encoding: {
     name: "Encoding & Hashing",
     title: "Encoding & Hashing Tools",
@@ -53,6 +60,62 @@ const generic = (verb: string): Pick<Guide, "steps"> => ({
 });
 
 export const toolsEn: Record<string, ToolCopy> = {
+"countdown-timer": {
+  "description": "Timer for exams, study sessions and presentations, with a fullscreen display, end-time mode and optional sound.",
+  "intro": "Set a duration or an end time today, then switch to a large fullscreen display. The timer is silent by default and restores after reloading the same tab. Keep the device awake for timely alerts.",
+  "steps": [
+    "Enter a title and choose a duration or an end time today.",
+    "Press Start and enter fullscreen. Pause and resume as needed; reset before changing the duration.",
+    "A visual message appears at zero. Keep the screen awake to avoid delayed sound alerts."
+  ],
+  "useCases": [
+    "Project the remaining time during an exam.",
+    "Time study sessions, breaks and focused work.",
+    "Manage presentation and meeting time."
+  ]
+},
+"stopwatch": {
+  "description": "Measure elapsed time with fullscreen digits, pause and resume, and up to 100 copyable split times.",
+  "intro": "View hours, minutes, seconds and hundredths. Each lap records both the total and the split duration. Records stay in memory and clear when this page reloads.",
+  "steps": [
+    "Press Start, then pause or resume when needed.",
+    "Press Lap at the end of each segment to save total and split times.",
+    "Use fullscreen for a shared display, copy the records, or reset for a new session."
+  ],
+  "useCases": [
+    "Rehearse talks and oral exams.",
+    "Compare the duration of practice tasks.",
+    "Time classroom activities and games."
+  ]
+},
+"random-picker": {
+  "description": "Draw names, choose options or create balanced random teams. Exclude previous winners and copy results locally.",
+  "intro": "Enter one name or option per line. Blank lines and exact duplicates are removed; add an identifier for people sharing a name. Teams differ in size by at most one member. Lists never leave your browser.",
+  "steps": [
+    "Enter one item per line and distinguish people with the same name.",
+    "Choose the number of winners, or switch to teams and set the number of groups.",
+    "Draw or create teams, then copy the result. Reset the draw to include everyone again."
+  ],
+  "useCases": [
+    "Pick classroom speakers or presentation order.",
+    "Create balanced teams for workshops.",
+    "Choose a meal, destination or practice problem."
+  ]
+},
+"dice-roller": {
+  "description": "Roll D4, D6, D8, D10, D12, D20 or D100 dice, flip coins, and view totals with the last ten rolls.",
+  "intro": "Roll 1–20 dice or coins using the browser’s cryptographic random generator. Dice show a total; coins show heads and tails counts. The last ten rolls are kept in memory until you reload.",
+  "steps": [
+    "Choose a die type or coin and a count from 1 to 20.",
+    "Roll or flip to see each result and the total.",
+    "Review the last ten rolls in the side panel; reloading clears the history."
+  ],
+  "useCases": [
+    "Play board games and tabletop RPGs.",
+    "Flip a coin to choose who goes first.",
+    "Explore probability in classroom activities."
+  ]
+},
   "hash-generator": {
     description: "Calculate SHA-1, SHA-256, SHA-384 and SHA-512 hashes to compare files and incident evidence.",
     intro: "Hashes fingerprint data: change one byte and the hash changes completely. This generator computes SHA-1, SHA-256, SHA-384 and SHA-512 with the browser's Web Crypto API, so text you hash never leaves your device.",

@@ -62,6 +62,76 @@ async function has(p, text) {
 }
 
 const specs = {
+  "countdown-timer": async (p) => {
+    const en = localeOf(p) === "en";
+    const button = (zh, english) => p.locator(".workbench").getByRole("button", { name: en ? english : zh, exact: true });
+    await p.getByLabel(en ? "Minutes" : "分鐘", { exact: true }).fill("0");
+    await p.getByLabel(en ? "Seconds" : "秒", { exact: true }).fill("2");
+    await button("開始", "Start").click();
+    await p.waitForFunction(() => document.querySelector(".timer-digits").textContent === "00:00:00");
+    assert.match(await p.locator(".timer-status").innerText(), en ? /Time is up/ : /時間到/);
+    await button("重設", "Reset").click();
+    await p.getByLabel(en ? "Minutes" : "分鐘", { exact: true }).fill("1");
+    await button("開始", "Start").click();
+    await button("暫停", "Pause").click();
+    const paused = await p.locator(".timer-digits").innerText();
+    await p.waitForTimeout(1100);
+    assert.equal(await p.locator(".timer-digits").innerText(), paused);
+    await button("繼續", "Resume").click();
+    await p.reload({ waitUntil: "networkidle" });
+    assert.match(await p.locator(".timer-status").innerText(), en ? /Running/ : /計時中/);
+    await button("全螢幕", "Fullscreen").click();
+    await p.locator(".timer-stage.is-presenting").waitFor();
+    await button("離開全螢幕", "Exit fullscreen").click();
+    await p.locator(".timer-stage:not(.is-presenting)").waitFor();
+    await button("重設", "Reset").click();
+    await button("指定結束", "End time").click();
+    await p.locator(".daily-settings input[type=time]").fill("00:00");
+    await button("開始", "Start").click();
+    await p.locator(".error-notice").waitFor();
+  },
+  "stopwatch": async (p) => {
+    const en = localeOf(p) === "en";
+    const button = (zh, english) => p.locator(".workbench").getByRole("button", { name: en ? english : zh, exact: true });
+    await button("開始", "Start").click();
+    await p.waitForFunction(() => document.querySelector(".timer-digits").textContent !== "00:00:00.00");
+    await button("記圈", "Lap").click();
+    assert.equal(await p.locator(".lap-list li").count(), 1);
+    await button("暫停", "Pause").click();
+    const paused = await p.locator(".timer-digits").innerText();
+    await p.waitForTimeout(200);
+    assert.equal(await p.locator(".timer-digits").innerText(), paused);
+    await button("重設", "Reset").click();
+    assert.equal(await p.locator(".timer-digits").innerText(), "00:00:00.00");
+    assert.equal(await p.locator(".lap-list li").count(), 0);
+  },
+  "random-picker": async (p) => {
+    const en = localeOf(p) === "en";
+    const button = (zh, english) => p.locator(".workbench").getByRole("button", { name: en ? english : zh, exact: true });
+    await ta(p).fill("Alice\nBob\nAlice\nCara");
+    await inp(p).fill("3");
+    await button("抽出結果", "Draw winners").click();
+    assert.deepEqual((await p.locator(".draw-result li").allTextContents()).sort(), ["Alice", "Bob", "Cara"]);
+    await button("抽出結果", "Draw winners").click();
+    await p.locator(".error-notice").waitFor();
+    await button("隨機分組", "Make groups").click();
+    await button("開始分組", "Create groups").click();
+    assert.equal(await p.locator(".draw-result__group").count(), 2);
+    assert.equal(await p.locator(".draw-result li").count(), 3);
+  },
+  "dice-roller": async (p) => {
+    const en = localeOf(p) === "en";
+    await p.getByRole("button", { name: en ? "Roll dice" : "擲骰子", exact: true }).click();
+    const values = await p.locator(".die").evaluateAll((items) => items.map((item) => Number(item.getAttribute("aria-label"))));
+    assert.equal(values.length, 2);
+    assert.ok(values.every((value) => value >= 1 && value <= 6));
+    assert.ok((await p.locator(".dice-total").innerText()).endsWith(String(values.reduce((sum, value) => sum + value, 0))));
+    await p.locator(".daily-settings select").selectOption("2");
+    await p.getByRole("button", { name: en ? "Flip coins" : "擲硬幣", exact: true }).click();
+    assert.equal(await p.locator(".die--coin").count(), 2);
+    assert.equal(await p.locator(".roll-history li").count(), 2);
+  },
+
   "base64-codec": async (p) => { await ta(p).fill("你好 SecTools"); await click(p, "編碼"); await has(p, "5L2g5aW9IFNlY1Rvb2xz"); await ta(p).fill("5L2g5aW9"); await click(p, "解碼"); await has(p, "你好"); },
   "url-codec": async (p) => { await ta(p).fill("a b&c=中"); await click(p, "編碼"); await has(p, "a%20b%26c%3D%E4%B8%AD"); },
   "hash-generator": async (p) => { await ta(p).fill("abc"); await click(p, "計算雜湊"); await has(p, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"); },
@@ -215,13 +285,17 @@ for (const [locale, prefix] of [["zh", ""], ["en", "/en"]]) for (const tool of t
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
     await page.goto(`${B}${prefix}/${tool.slug}/`, { waitUntil: "networkidle" });
-    // The site is static, so only a request to another origin or a non-GET method could carry tool input.
-    // Same-origin GETs are Next.js chunks and link prefetches of fixed page URLs.
-    page.on("request", (r) => { if (!r.url().startsWith(`${B}/`) || r.method() !== "GET") requests.push(`${r.method()} ${r.url()}`); });
+    // Next.js fetches chunks and link prefetches with GET, and probes static routes with HEAD after reload.
+    // Permit HEAD only for an existing static page without a query or body; reject other writes and external requests.
+    page.on("request", (r) => {
+      const url = new URL(r.url());
+      const staticHead = r.method() === "HEAD" && !url.search && !r.postData() && existsSync(join(outDir, url.pathname, "index.html"));
+      if (url.origin !== B || (r.method() !== "GET" && !staticHead)) requests.push(`${r.method()} ${r.url()}`);
+    });
     try {
       await specs[tool.slug](page);
       assert.deepEqual(errors, [], "console errors");
-      assert.deepEqual(requests, [], "cross-origin or non-GET requests while using the tool");
+      assert.deepEqual(requests, [], "cross-origin or data-writing requests while using the tool");
       if (locale === "en") {
         // Everything the tool rendered (labels, results, errors) must be English; textarea values are user data.
         const leftover = (await page.locator(".workbench").innerText()).split("\n").filter((line) => cjk.test(line) && !/flag\{|你好/.test(line));
@@ -230,6 +304,27 @@ for (const [locale, prefix] of [["zh", ""], ["en", "/en"]]) for (const tool of t
     } finally { await page.close(); }
   });
 }
+
+await check("countdown resumes the final fraction of a second and corrects background delays", async () => {
+  const view = await ctx.newPage();
+  try {
+    await view.clock.install({ time: new Date("2026-11-27T09:00:00") });
+    await view.goto(`${B}/countdown-timer/`, { waitUntil: "networkidle" });
+    await view.clock.pauseAt(new Date("2026-11-27T10:00:00"));
+    await view.getByLabel("分鐘", { exact: true }).fill("0");
+    await view.getByLabel("秒", { exact: true }).fill("2");
+    await view.getByRole("button", { name: "開始", exact: true }).click();
+    await view.clock.runFor(1500);
+    await view.getByRole("button", { name: "暫停", exact: true }).click();
+    await view.clock.fastForward(10000);
+    assert.equal(await view.locator(".timer-digits").innerText(), "00:00:01");
+    await view.getByRole("button", { name: "繼續", exact: true }).click();
+    assert.equal(await view.locator(".error-notice").count(), 0);
+    await view.clock.fastForward(20000);
+    assert.equal(await view.locator(".timer-digits").innerText(), "00:00:00");
+    assert.match(await view.locator(".timer-status").innerText(), /時間到/);
+  } finally { await view.close(); }
+});
 
 // --- Site navigation, search, and preferences ---
 const page = await ctx.newPage();

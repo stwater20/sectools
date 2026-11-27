@@ -19,7 +19,7 @@ export function GET() {
   });
   const body = `# SecTools Security Toolkit (SecTools 資安工具箱)
 
-> ${tools.length} free online security and CTF tools that run entirely in the browser. No sign-up, no ads, no tracking, and no input is ever sent to a server. Available in English (${absoluteUrl("/en/")}) and Traditional Chinese (${absoluteUrl("/")}).
+> ${tools.length} free online security, CTF and everyday tools that run entirely in the browser. No sign-up, no ads, no tracking, and no input is ever sent to a server. Available in English (${absoluteUrl("/en/")}) and Traditional Chinese (${absoluteUrl("/")}).
 
 Every tool page includes the interactive tool, a how-to guide, use cases and an FAQ. Source code: https://github.com/stwater20/sectools
 

@@ -10,33 +10,28 @@ import { SmartPaste } from "@/components/smart-paste";
 import { detectInput, noPrefill } from "@/lib/detect";
 import { setHandoff } from "@/lib/handoff";
 
-const popularSlugs = ["jwt-decoder", "hash-generator", "cidr-calculator", "cvss-calculator", "base64-codec", "ioc-extractor"];
 const allLabel = "__all";
 const favoritesLabel = "__favorites";
 
 const homeStrings = {
   zh: {
-    quickSearches: ["JWT", "Base64", "RSA", "隱寫", "CIDR", "CVSS", "QR"],
-    popular: "熱門", newBadge: "NEW", hot: "熱門", unfavorite: "從收藏移除 {0}", addFavorite: "收藏 {0}", open: "開啟工具",
-    badge: "{0} 個工具・100% 本機運算", h1a: "免費線上", h1b: "資安工具箱", subtitle: "{0} 個工具，資料只在你的瀏覽器裡運算。",
-    lead: "JWT 解碼、Hash 計算、CIDR 換算、CVSS 評分、IOC 擷取⋯⋯資安工程師、SOC 分析師與 CTF 玩家天天用到的工具，不用註冊、沒有廣告，打開就能用。",
-    openWith: "用{0}開啟", searchLabel: "搜尋資安工具", searchPlaceholder: "搜尋工具，例如 JWT、雜湊、CIDR…", local: "本機處理", mostUsed: "常用工具捷徑",
-    start: "貼上資料，開始分析", browse: "依問題找工具",
-    statTools: "免費工具", statBytes: "伺服器收到的資料", statSignup: "註冊與登入", statSignupValue: "免", statCategories: "工具分類",
-    toolsKicker: "TOOLS", toolsTitle: "全部工具", toolsHintA: "按 ☆ 把常用工具加入收藏；在任何頁面按", toolsHintB: "都能直接搜尋。",
+    quickSearches: ["JWT", "Base64", "RSA", "隱寫", "CIDR", "倒計時", "抽籤"],
+    popular: "常用搜尋", unfavorite: "從收藏移除 {0}", addFavorite: "收藏 {0}",
+    heading: "資安工具箱", description: "資安分析、編碼轉換，以及課堂與日常小工具。",
+    summary: "{0} 個工具", privacy: "瀏覽器本機處理",
+    openWith: "用{0}開啟", searchLabel: "搜尋資安工具", searchPlaceholder: "工具名稱或用途，例如 JWT、雜湊、CIDR",
+    toolsTitle: "工具目錄", toolsHintA: "按", toolsHintB: "搜尋，☆ 收藏常用工具。",
     filterLabel: "工具分類篩選", all: "全部", favorites: "★ 收藏", recent: "最近使用", count: "個工具", matching: "符合「{0}」", clear: "清除篩選 ×",
     noFavoritesTitle: "還沒有收藏的工具", noResultsTitle: "沒有找到相符工具",
     noFavoritesBody: "在工具卡片上按 ☆，常用的工具就會集中在這裡。收藏只存在你的瀏覽器。", noResultsBody: "換個說法試試，例如英文名稱「jwt」、「hash」、「pcap」，或清除篩選。", showAll: "查看全部工具",
   },
   en: {
-    quickSearches: ["JWT", "Base64", "RSA", "Steganography", "CIDR", "CVSS", "QR"],
-    popular: "Popular", newBadge: "NEW", hot: "POPULAR", unfavorite: "Remove {0} from favorites", addFavorite: "Add {0} to favorites", open: "Open tool",
-    badge: "{0} tools · 100% in your browser", h1a: "Free online", h1b: "security toolkit", subtitle: "{0} tools. Your data never leaves your browser.",
-    lead: "JWT decoding, hashing, CIDR math, CVSS scoring, IOC extraction and CTF solvers — the tools security engineers, SOC analysts and CTF players reach for every day. No sign-up, no ads, ready when you are.",
-    openWith: "Open in {0}", searchLabel: "Search security tools", searchPlaceholder: "Search tools, e.g. JWT, hash, CIDR…", local: "Runs locally", mostUsed: "Everyday shortcuts",
-    start: "Paste data to get started", browse: "Find tools by task",
-    statTools: "Free tools", statBytes: "Data sent to servers", statSignup: "Sign-up", statSignupValue: "None", statCategories: "Categories",
-    toolsKicker: "TOOLS", toolsTitle: "All tools", toolsHintA: "Star ☆ the tools you use most. Press", toolsHintB: "on any page to search.",
+    quickSearches: ["JWT", "Base64", "RSA", "Steganography", "CIDR", "Timer", "Dice"],
+    popular: "Quick search", unfavorite: "Remove {0} from favorites", addFavorite: "Add {0} to favorites",
+    heading: "Security toolkit", description: "Security, encoding, classroom and everyday tools.",
+    summary: "{0} tools", privacy: "Processed in your browser",
+    openWith: "Open in {0}", searchLabel: "Search security tools", searchPlaceholder: "Search by name or task: JWT, hash, CIDR",
+    toolsTitle: "Tool directory", toolsHintA: "Press", toolsHintB: "to search. Star tools to save them.",
     filterLabel: "Filter by category", all: "All", favorites: "★ Favorites", recent: "Recent", count: "tools", matching: "matching “{0}”", clear: "Clear filters ×",
     noFavoritesTitle: "No favorites yet", noResultsTitle: "No matching tools",
     noFavoritesBody: "Tap ☆ on a tool card to collect your go-to tools here. Favorites stay in your browser.", noResultsBody: "Try another term, such as “jwt”, “hash” or “pcap”, or clear the filters.", showAll: "Show all tools",
@@ -52,7 +47,6 @@ function ToolCard({ tool, favorite, locale, strings }: { tool: ToolSummary; favo
       <div className="tool-card__body">
         <div className="tool-card__meta">
           <span>{tool.category}</span>
-          {tool.status && <span className={`status status--${tool.status}`}>{tool.status === "new" ? strings.newBadge : strings.hot}</span>}
         </div>
         <h3><Link href={localePath(locale, `/${tool.slug}/`)} onClick={() => markRecent(tool.slug)}>{tool.name}</Link></h3>
         {locale === "zh" && <small className="tool-card__en">{tool.englishName}</small>}
@@ -67,7 +61,6 @@ function ToolCard({ tool, favorite, locale, strings }: { tool: ToolSummary; favo
       >
         {favorite ? "★" : "☆"}
       </button>
-      <span className="tool-card__launch" aria-hidden="true">{strings.open} <span>→</span></span>
     </article>
   );
 }
@@ -156,129 +149,96 @@ export function HomeClient({ tools, categories, locale, children }: { tools: Too
 
   return (
     <>
-      <section className="hero hero--workspace">
-        <div className="hero__glow" aria-hidden="true"><span /><span /><span /></div>
-        <div className="container hero__workspace">
-        <div className="container hero__inner">
-          <a className="hero__badge" href="#tools">
-            <i className="pulse-dot" />
-            <span>{fill(strings.badge, tools.length)}</span>
-            <b aria-hidden="true">→</b>
-          </a>
-          <h1>{strings.h1a}<br /><span className="gradient-text">{strings.h1b}</span></h1>
-          <p className="hero__subtitle">{fill(strings.subtitle, tools.length)}</p>
-          <p className="hero__lead">{strings.lead}</p>
-          <div className="hero__actions">
-            <a className="button button--primary" href="#smart-paste-input" onClick={() => document.getElementById("smart-paste-input")?.focus()}>{strings.start}</a>
-            <a className="button button--ghost" href="#workflows">{strings.browse}</a>
+      <section className="container home-intro" aria-labelledby="home-title">
+        <div className="home-intro__heading">
+          <div><h1 id="home-title">{strings.heading}</h1><p>{strings.description}</p></div>
+          <div className="home-intro__meta"><span>{fill(strings.summary, tools.length)}</span><span>{strings.privacy}</span></div>
+        </div>
+        <div className="home-inputs">
+          <div className="home-search-panel">
+            <label className="home-input-label" htmlFor="tool-search">{strings.searchLabel}</label>
+            <div className="hero-search" role="search">
+              <svg className="hero-search__icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
+              <input
+                ref={searchRef}
+                id="tool-search"
+                type="search"
+                placeholder={strings.searchPlaceholder}
+                autoComplete="off"
+                enterKeyHint="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={onSearchKeyDown}
+              />
+              <kbd aria-hidden="true">/</kbd>
+            </div>
+            {detected && (
+              <button type="button" className="search-detected" onClick={openDetected}>
+                <span>{detected.reason[locale]}</span>
+                <strong>{fill(strings.openWith, tools.find((tool) => tool.slug === detected.slug)?.name ?? detected.slug)} →</strong>
+              </button>
+            )}
+            <div className="quick-searches">
+              <span>{strings.popular}</span>
+              {strings.quickSearches.map((item) => <button key={item} type="button" onClick={() => runQuickSearch(item)}>{item}</button>)}
+            </div>
           </div>
-          <div className="hero-search" role="search">
-            <svg className="hero-search__icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4 4" /></svg>
-            <label className="sr-only" htmlFor="tool-search">{strings.searchLabel}</label>
-            <input
-              ref={searchRef}
-              id="tool-search"
-              type="search"
-              placeholder={strings.searchPlaceholder}
-              autoComplete="off"
-              enterKeyHint="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              onKeyDown={onSearchKeyDown}
-            />
-            <kbd aria-hidden="true">/</kbd>
+
+          <div className="home-paste-panel">
+            <SmartPaste tools={tools} locale={locale} />
           </div>
-          {detected && (
-            <button type="button" className="search-detected" onClick={openDetected}>
-              <span>{detected.reason[locale]}</span>
-              <strong>{fill(strings.openWith, tools.find((tool) => tool.slug === detected.slug)?.name ?? detected.slug)} →</strong>
-            </button>
+        </div>
+      </section>
+
+      <div className="container home-directory-layout">
+        <section className="tool-library" id="tools" ref={libraryRef} aria-labelledby="tools-title">
+          <div className="home-directory-heading">
+            <h2 id="tools-title">{strings.toolsTitle}</h2>
+            <p>{strings.toolsHintA} <kbd>Ctrl</kbd> + <kbd>K</kbd> {strings.toolsHintB}</p>
+          </div>
+
+          <div className="category-tabs" role="group" aria-label={strings.filterLabel}>
+            {[allLabel, favoritesLabel, ...categories.map((item) => item.name)].map((item) => (
+              <button
+                key={item}
+                type="button"
+                className={category === item ? "is-active" : ""}
+                aria-pressed={category === item}
+                onClick={() => setCategory(item)}
+              >
+                {item === favoritesLabel ? strings.favorites : item === allLabel ? strings.all : item}
+                <span className="category-tabs__count">{counts.get(item) ?? 0}</span>
+              </button>
+            ))}
+          </div>
+
+          {recentTools.length > 0 && !query && category === allLabel && (
+            <div className="recent-strip">
+              <span>{strings.recent}</span>
+              {recentTools.map((tool) => <Link key={tool.slug} href={localePath(locale, `/${tool.slug}/`)}><b aria-hidden="true">{tool.icon}</b>{tool.name}</Link>)}
+            </div>
           )}
-          <div className="quick-searches">
-            <span>{strings.popular}</span>
-            {strings.quickSearches.map((item) => <button key={item} type="button" onClick={() => runQuickSearch(item)}>{item}</button>)}
-          </div>
-        </div>
 
-        <div className="container hero__shot">
-          <div className="app-window">
-            <div className="app-window__bar">
-              <span className="app-window__dots" aria-hidden="true"><i /><i /><i /></span>
-              <span className="app-window__url" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></svg>tools.sectools.tw</span>
-              <span className="app-window__badge" aria-hidden="true"><i className="pulse-dot" />{strings.local}</span>
+          <div className="results-line" aria-live="polite">
+            <span><strong>{visibleTools.length}</strong> {strings.count}{query.trim() && <> {fill(strings.matching, query.trim())}</>}</span>
+            {(query || category !== allLabel) && <button type="button" onClick={() => { setQuery(""); setCategory(allLabel); }}>{strings.clear}</button>}
+          </div>
+
+          {visibleTools.length ? (
+            <div className="tool-grid">
+              {visibleTools.map((tool) => <ToolCard key={tool.slug} tool={tool} favorite={favorites.includes(tool.slug)} locale={locale} strings={strings} />)}
             </div>
-            <div className="app-window__body">
-              <nav className="app-window__side" aria-labelledby="popular-title">
-                <h2 id="popular-title">{strings.mostUsed}</h2>
-                <ol>
-                  {popularSlugs.map((slug) => tools.find((tool) => tool.slug === slug)).filter((tool): tool is ToolSummary => Boolean(tool)).map((tool, index) => (
-                    <li key={tool.slug}>
-                      <Link className={index === 0 ? "is-current" : ""} href={localePath(locale, `/${tool.slug}/`)} onClick={() => markRecent(tool.slug)}>
-                        <span aria-hidden="true">{tool.icon}</span>
-                        <strong>{tool.name}</strong>
-                      </Link>
-                    </li>
-                  ))}
-                </ol>
-              </nav>
-              <div className="app-window__main">
-                <SmartPaste tools={tools} locale={locale} />
-              </div>
+          ) : (
+            <div className="empty-state">
+              <span aria-hidden="true">⌕</span>
+              <h3>{category === favoritesLabel && !query ? strings.noFavoritesTitle : strings.noResultsTitle}</h3>
+              <p>{category === favoritesLabel && !query ? strings.noFavoritesBody : strings.noResultsBody}</p>
+              <button type="button" onClick={() => { setQuery(""); setCategory(allLabel); }}>{strings.showAll}</button>
             </div>
-          </div>
-        </div>
-        </div>
-      </section>
-
-      {children}
-
-      <section className="tool-library container" id="tools" ref={libraryRef} aria-labelledby="tools-title">
-        <div className="section-heading section-heading--center">
-          <span className="section-kicker">TOOLS</span>
-          <h2 id="tools-title">{strings.toolsTitle}</h2>
-          <p>{strings.toolsHintA} <kbd>Ctrl</kbd> + <kbd>K</kbd> {strings.toolsHintB}</p>
-        </div>
-
-        <div className="category-tabs" role="group" aria-label={strings.filterLabel}>
-          {[allLabel, favoritesLabel, ...categories.map((item) => item.name)].map((item) => (
-            <button
-              key={item}
-              type="button"
-              className={category === item ? "is-active" : ""}
-              aria-pressed={category === item}
-              onClick={() => setCategory(item)}
-            >
-              {item === favoritesLabel ? strings.favorites : item === allLabel ? strings.all : item}
-              <span className="category-tabs__count">{counts.get(item) ?? 0}</span>
-            </button>
-          ))}
-        </div>
-
-        {recentTools.length > 0 && !query && category === allLabel && (
-          <div className="recent-strip">
-            <span>{strings.recent}</span>
-            {recentTools.map((tool) => <Link key={tool.slug} href={localePath(locale, `/${tool.slug}/`)}><b aria-hidden="true">{tool.icon}</b>{tool.name}</Link>)}
-          </div>
-        )}
-
-        <div className="results-line" aria-live="polite">
-          <span><strong>{visibleTools.length}</strong> {strings.count}{query.trim() && <> {fill(strings.matching, query.trim())}</>}</span>
-          {(query || category !== allLabel) && <button type="button" onClick={() => { setQuery(""); setCategory(allLabel); }}>{strings.clear}</button>}
-        </div>
-
-        {visibleTools.length ? (
-          <div className="tool-grid">
-            {visibleTools.map((tool) => <ToolCard key={tool.slug} tool={tool} favorite={favorites.includes(tool.slug)} locale={locale} strings={strings} />)}
-          </div>
-        ) : (
-          <div className="empty-state">
-            <span aria-hidden="true">⌕</span>
-            <h3>{category === favoritesLabel && !query ? strings.noFavoritesTitle : strings.noResultsTitle}</h3>
-            <p>{category === favoritesLabel && !query ? strings.noFavoritesBody : strings.noResultsBody}</p>
-            <button type="button" onClick={() => { setQuery(""); setCategory(allLabel); }}>{strings.showAll}</button>
-          </div>
-        )}
-      </section>
+          )}
+        </section>
+        <aside className="home-notebook">{children}</aside>
+      </div>
     </>
   );
 }

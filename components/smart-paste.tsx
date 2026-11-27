@@ -12,9 +12,9 @@ const maxFileSize = 10_000_000;
 
 const strings = {
   zh: {
-    label: "貼上任何東西，自動判斷該用哪個工具",
+    label: "貼上資料，辨識格式",
     placeholder: "貼上 JWT、雜湊、Base64、IP、網址、郵件標頭、密文⋯⋯\n或把圖片、ZIP、音檔、PCAP 拖進來",
-    examples: "試試看：",
+    examples: "範例：",
     file: "選擇檔案",
     best: "最適合",
     open: "開啟",
@@ -24,9 +24,9 @@ const strings = {
     clear: "清除",
   },
   en: {
-    label: "Paste anything — we'll pick the right tool",
+    label: "Identify pasted data",
     placeholder: "Paste a JWT, hash, Base64, IP, URL, email headers, ciphertext…\nor drop an image, ZIP, audio file or PCAP",
-    examples: "Try:",
+    examples: "Examples:",
     file: "Choose a file",
     best: "Best match",
     open: "Open",

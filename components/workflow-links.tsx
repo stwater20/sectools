@@ -6,13 +6,12 @@ export function WorkflowLinks({ locale, toolSlug }: { locale: Locale; toolSlug?:
   const items = toolSlug ? workflowsForTool(toolSlug) : workflows;
   if (!items.length) return null;
   const title = toolSlug
-    ? (locale === "zh" ? "接下來可以怎麼查？" : "Put this tool into a workflow")
-    : (locale === "zh" ? "不知道用哪個工具？從問題開始。" : "Start with the problem, not the tool.");
+    ? (locale === "zh" ? "相關操作教學" : "Related workflows")
+    : (locale === "zh" ? "操作教學" : "Workflows");
   return (
     <section className="container workflow-discovery" id="workflows" aria-labelledby="workflows-title">
       <div className="section-heading">
-        <div><span className="section-kicker">{locale === "zh" ? "快速開始" : "QUICK START"}</span><h2 id="workflows-title">{title}</h2></div>
-        {!toolSlug && <p>{locale === "zh" ? "選一個情境，跟著步驟完成第一次分析。" : "Choose a task and follow the steps to your first result."}</p>}
+        <h2 id="workflows-title">{title}</h2>
       </div>
       <div className="workflow-grid">
         {items.map((item) => (

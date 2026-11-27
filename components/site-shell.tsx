@@ -35,7 +35,7 @@ export function SiteHeader({ compact = false, locale = "zh", path = "/" }: { com
           <nav aria-label={locale === "zh" ? "主要導覽" : "Main"}>
             <Link href={`${localePath(locale, "/")}#tools`}>{strings.navTools}</Link>
             <Link href={localePath(locale, "/learn/")} className="nav-learning" aria-current={path.startsWith("/learn/") ? "page" : undefined}>{locale === "zh" ? "CTF 學習" : "CTF Learning"}</Link>
-            <Link href={`${localePath(locale, "/")}#categories`}>{strings.navCategories}</Link>
+            <Link href={localePath(locale, "/categories/everyday/")} aria-current={path === "/categories/everyday/" ? "page" : undefined}>{locale === "zh" ? "日常工具" : "Everyday"}</Link>
             <Link href={localePath(locale, "/guides/")}>{strings.navGuides}</Link>
             <Link href={localePath(locale, "/about/")}>{strings.navAbout}</Link>
           </nav>

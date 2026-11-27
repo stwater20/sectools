@@ -44,8 +44,13 @@ export function learningMetadata(locale: Locale, slug?: string): Metadata {
 }
 
 export function LearningTeaser({ locale }: { locale: Locale }) {
-  const text = copy[locale];
-  return <section className="container learning-teaser" aria-labelledby="learning-teaser-title"><div><span className="section-kicker">LEARN BY DOING</span><h2 id="learning-teaser-title">{text.title}</h2><p>{text.lead}</p></div><Link className="button button--primary" href={localePath(locale, "/learn/")}>{text.start}</Link></section>;
+  return (
+    <section className="container learning-teaser" aria-labelledby="learning-teaser-title">
+      <div><span className="learning-teaser__label">{locale === "zh" ? "練習區" : "PRACTICE"}</span><h2 id="learning-teaser-title">{locale === "zh" ? "CTF 入門練習" : "CTF basics"}</h2><p>{locale === "zh" ? "用本站工具練習解題，附提示與解說。" : "Practice with these tools. Hints and walkthroughs included."}</p></div>
+      <ol className="home-lesson-list">{lessons.map((lesson, index) => <li key={lesson.slug}><Link href={localePath(locale, `/learn/${lesson.slug}/`)}><span>{String(index + 1).padStart(2, "0")}</span><strong>{({ "first-base64-flag": "Base64", "caesar-rotation": "Caesar / ROT13", "read-jwt-claims": "JWT Claims", "layered-encoding": "URL + Base64" } as Record<string, string>)[lesson.slug] ?? lesson[locale].title}</strong><small>{lesson.minutes} {locale === "zh" ? "分鐘" : "min"}</small></Link></li>)}</ol>
+      <Link className="text-link" href={localePath(locale, "/learn/")}>{locale === "zh" ? "查看學習進度" : "View learning progress"}</Link>
+    </section>
+  );
 }
 
 export function LearningToolLessons({ slug, locale }: { slug: string; locale: Locale }) {
