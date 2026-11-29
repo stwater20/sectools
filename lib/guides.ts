@@ -140,7 +140,7 @@ const topicGuides: Guide[] = [
     zh: {
       title: "CTF 比賽規則與賽制：Jeopardy、攻防賽與計分方式",
       description: "第一次參加 CTF 前要知道的賽制、計分、Flag 提交與常見禁止事項，以及比賽前的準備清單。",
-      lead: "CTF（Capture The Flag）是資安技術競賽：在題目或系統裡找出一段稱為 Flag 的字串，提交後得分。不同比賽的賽制和規則差很多，報名前先讀懂規則，能避免白白丟分，甚至被取消資格。",
+      lead: "CTF（Capture The Flag，奪旗賽）是資安技術競賽：在題目裡找出一串叫做 Flag 的字，提交到計分板就能得分。每場比賽的賽制和規則差很多，報名前花五分鐘把規則看完，可以避免白白丟分，甚至被取消資格。",
       sections: [
         {
           heading: "Flag 是什麼、怎麼提交",
@@ -194,7 +194,7 @@ const topicGuides: Guide[] = [
         },
         {
           heading: "比賽前的準備清單",
-          body: ["前一天準備好，比賽開始後就能專心解題。"],
+          body: ["前一天先把環境弄好，開賽後就能專心解題，不用手忙腳亂裝工具。"],
           list: [
             "準備一台 Linux 虛擬機（例如 Kali），裝好 pwntools、Ghidra、Wireshark 等常用工具",
             "下載 rockyou.txt 等字典檔，與常用工具的離線版本",

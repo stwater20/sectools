@@ -87,7 +87,7 @@ export const workflows: Workflow[] = [
       steps: [
         { title: "解碼 Header 與 Payload", body: "將 Token 貼到 JWT 解碼器，確認 alg、kid 和應用程式需要的 Claims。解析錯誤時先檢查是否誤貼 Bearer 前綴、空白，或根本不是三段式的已簽章 JWT。", check: "Header 和 Payload 可以被任何人解碼。這一步尚未驗證簽章，不能信任裡面的身分或角色。" },
         { title: "檢查 exp、nbf 與時間單位", body: "將 exp 或 nbf 交給時間戳解碼器，以 Unix 秒數檢查 UTC 時間。確認是否把毫秒當秒數，並比對服務端時間與驗證器允許的時鐘誤差。iat 是簽發時間，不是到期時間。", check: "尚未到 nbf 或已過 exp 都可能被拒絕；實際結果取決於服務端的驗證規則。" },
-        { title: "使用可信來源的金鑰驗簽", body: "在 JWT 驗簽工具使用你已信任的密鑰或公鑰，依發行者文件選擇演算法。不要只因為 Token 內提供了某個 key 或 URL，就把它當成可信來源。", check: "簽章通過後仍要驗證 iss、aud、有效時間與授權。若實際 Token 曾外洩，依系統的撤銷或輪替機制處理。" },
+        { title: "使用可信來源的金鑰驗簽", body: "在 JWT 驗簽工具使用你已信任的金鑰或公鑰，依發行者文件選擇演算法。不要只因為 Token 內提供了某個 key 或 URL，就把它當成可信來源。", check: "簽章通過後仍要驗證 iss、aud、有效時間與授權。若實際 Token 曾外洩，依系統的撤銷或輪替機制處理。" },
       ],
     },
     en: {

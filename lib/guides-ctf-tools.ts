@@ -15,7 +15,7 @@ export const ctfToolGuides: Guide[] = [
     zh: {
       title: "binwalk 教學：找出並拆開檔案裡藏的資料",
       description: "binwalk 的掃描、萃取與熵值分析指令，以及 CTF 檔案題的判讀方式。",
-      lead: "一張圖片後面接了 ZIP、韌體裡塞了檔案系統，這類「檔案裡還有檔案」的題目，第一個打開的工具通常是 binwalk。它掃描整個檔案尋找已知格式的簽章，再幫你切出來。",
+      lead: "拿到一張看起來很普通的圖片，怎麼看都找不到 flag？很可能是「檔案裡還藏著檔案」。這種題目，大家第一個打開的通常就是 binwalk：它會從頭掃到尾，找出藏在裡面的 ZIP、圖片或檔案系統，再幫你切出來。",
       sections: [
         {
           heading: "binwalk 在做什麼",
@@ -39,8 +39,8 @@ export const ctfToolGuides: Guide[] = [
           list: ["`file challenge.png` → 確認主格式", "`binwalk challenge.png` → 看附加資料的位移", "`binwalk -e` 或 `dd` → 切出內容", "對切出的檔案重複以上步驟"],
         },
         {
-          heading: "常見的坑",
-          body: ["這些情況會讓 binwalk 看起來「沒找到東西」或「找到太多東西」。"],
+          heading: "容易踩雷的地方",
+          body: ["下面這些狀況，會讓 binwalk 看起來「什麼都沒找到」，或是「找到一大堆」。"],
           list: [
             "結果出現一堆 LZMA、Copyright string 之類的項目：多半是誤判，先看位移是否落在合理位置",
             "資料經過 XOR 或加密：簽章被打亂，binwalk 找不到，改看熵值圖與 Hex",
@@ -117,7 +117,7 @@ export const ctfToolGuides: Guide[] = [
     zh: {
       title: "Wireshark CTF 教學：篩選器、追蹤串流與匯出檔案",
       description: "封包分析題最常用的 Wireshark 顯示篩選器、Follow Stream、Export Objects 與 tshark 指令。",
-      lead: "流量題拿到的是一個 .pcap 或 .pcapng 檔。答案可能在某個 HTTP 回應、一段 DNS 查詢，或使用者打過的字裡。Wireshark 的重點不是看懂每個封包，而是快速把範圍縮小。",
+      lead: "流量題拿到的是一包 .pcap 檔，幾千個封包一打開很容易眼花。其實答案通常就藏在某個 HTTP 回應、一段 DNS 查詢，或使用者敲過的鍵盤裡。用 Wireshark 的訣竅不是每個封包都看懂，而是先把範圍縮小。",
       sections: [
         {
           heading: "先看全貌：統計功能",
@@ -144,8 +144,8 @@ export const ctfToolGuides: Guide[] = [
           code: "# 列出所有 HTTP 請求的主機與路徑\ntshark -r capture.pcap -Y \"http.request\" -T fields -e http.host -e http.request.uri\n\n# 擷取 DNS 查詢名稱（DNS 外洩題常用）\ntshark -r capture.pcap -Y \"dns.flags.response == 0\" -T fields -e dns.qry.name",
         },
         {
-          heading: "常見的坑",
-          body: ["Wireshark 很少「出錯」，多半是看的地方不對。"],
+          heading: "容易踩雷的地方",
+          body: ["Wireshark 本身很少出錯，通常是看錯地方。"],
           list: [
             "非標準連接埠上的 HTTP 不會被自動辨識，請對封包按右鍵「Decode As…」指定協定",
             "DNS 子網域裡的長字串可能是 Base32／Hex 編碼的外洩資料，要依序串起來再解",
@@ -223,7 +223,7 @@ export const ctfToolGuides: Guide[] = [
     zh: {
       title: "圖片隱寫工具教學：steghide、stegseek、zsteg 與 exiftool",
       description: "依圖片格式選擇隱寫工具，附 JPEG 與 PNG 題目的檢查順序和指令。",
-      lead: "圖片隱寫題最常卡在「不知道該用哪個工具」。關鍵是先看格式：JPEG 和 PNG 能藏資料的方式不同，適用的工具也不同。",
+      lead: "圖片隱寫題最常卡在一個地方：不知道該用哪個工具。其實先看格式就能少走很多冤枉路：JPEG 和 PNG 藏資料的方式完全不同，能用的工具也不一樣。",
       sections: [
         {
           heading: "先看格式，再選工具",
@@ -255,8 +255,8 @@ export const ctfToolGuides: Guide[] = [
           list: ["`b1,rgb,lsb,xy` 的意思：每個通道取 1 個位元、依 R→G→B 順序、從最低位元開始、逐列掃描"],
         },
         {
-          heading: "常見的坑",
-          body: ["很多「解不出來」其實是用錯格式或圖片已被重新壓縮。"],
+          heading: "容易踩雷的地方",
+          body: ["很多時候「解不出來」，其實是用錯工具，或圖片早就被重新壓縮過了。"],
           list: [
             "zsteg 不支援 JPEG；steghide 不支援 PNG",
             "從聊天軟體或網頁另存的圖片多半被重新壓縮，LSB 資料已經消失，請用原始檔",
@@ -341,7 +341,7 @@ export const ctfToolGuides: Guide[] = [
     zh: {
       title: "John the Ripper 與 hashcat 教學：CTF 密碼破解入門",
       description: "辨識雜湊、轉換格式、選擇模式並用字典破解，附 ZIP 與 JWT 範例指令。",
-      lead: "CTF 裡的「破解」幾乎都是字典攻擊：題目刻意用了弱密碼，你要做的是把雜湊整理成工具看得懂的格式，選對模式，再拿 rockyou.txt 去試。",
+      lead: "CTF 裡說的「破解密碼」，九成以上都是字典攻擊。出題者通常故意用了弱密碼，你要做的只有三件事：把雜湊整理成工具看得懂的格式、選對模式，然後丟 rockyou.txt 下去跑。",
       sections: [
         {
           heading: "先搞清楚手上是什麼",
@@ -363,8 +363,8 @@ export const ctfToolGuides: Guide[] = [
           list: ["常用模式：0 MD5、100 SHA-1、1400 SHA-256、1000 NTLM、3200 bcrypt、1800 sha512crypt", "遮罩符號：`?l` 小寫、`?u` 大寫、`?d` 數字、`?s` 符號、`?a` 全部"],
         },
         {
-          heading: "常見的坑",
-          body: ["跑很久沒結果時，先檢查這幾點，而不是換更大的字典。"],
+          heading: "容易踩雷的地方",
+          body: ["跑了很久都沒結果？先別急著換更大的字典，檢查一下這幾點。"],
           list: [
             "雜湊檔裡多了空白、換行或使用者名稱欄位，格式就不對",
             "加鹽雜湊要連同 salt 一起提供，格式依模式而定，參考 hashcat 官方 example hashes",
@@ -439,7 +439,7 @@ export const ctfToolGuides: Guide[] = [
     zh: {
       title: "pwntools 入門：寫出第一支 Pwn 解題腳本",
       description: "用 pwntools 連線、計算 offset、打包位址與送出 payload，附完整 ret2win 範本。",
-      lead: "Pwn 題要和程式反覆互動：送輸入、讀輸出、再送出精心排好的位元組。pwntools 是 Python 的函式庫，把這些重複工作都包好了，幾乎是 Pwn 選手的標準配備。",
+      lead: "Pwn 題要跟程式來回互動很多次：送輸入、讀輸出、再送出精心排好的位元組。每次都手動貼實在太累，pwntools 把這些重複工作都包好了，幾乎是每個 Pwn 玩家必裝的 Python 套件。",
       sections: [
         {
           heading: "安裝與檢查保護機制",
@@ -459,8 +459,8 @@ export const ctfToolGuides: Guide[] = [
           code: "cyclic(200, n=8)               # 64 位元用 n=8\ncyclic_find(0x6161616161616166, n=8)   # 反查 offset\n\np64(0x401136)    # 打包成 8 bytes little-endian\nu64(leak.ljust(8, b\"\\x00\"))   # 把洩漏的位元組轉回整數",
         },
         {
-          heading: "常見的坑",
-          body: ["腳本在本機能過、遠端卻失敗，多半是這幾個原因。"],
+          heading: "容易踩雷的地方",
+          body: ["本機打得通、遠端卻失敗？多半是下面這幾個原因。"],
           list: [
             "64 位元程式呼叫 `system` 時當機：堆疊沒有 16 bytes 對齊，在 payload 前多放一個 `ret` gadget",
             "產生與反查 cyclic 時的 `n` 不一致，算出的 offset 就是錯的",
@@ -533,7 +533,7 @@ export const ctfToolGuides: Guide[] = [
     zh: {
       title: "GDB 與 pwndbg 教學：Pwn 題的除錯基本功",
       description: "中斷點、單步執行、查看記憶體與暫存器，以及 pwndbg 的 cyclic、telescope、vmmap 指令。",
-      lead: "寫 exploit 時，你需要看到程式「當下」的狀態：返回位址被蓋成什麼、堆疊上有什麼。原生 GDB 介面很陽春，pwndbg 這類外掛會在每一步自動顯示暫存器、堆疊與反組譯，是 Pwn 題的標準環境。",
+      lead: "寫 exploit 最痛苦的，就是不知道程式當下到底發生什麼事：返回位址被蓋成什麼？堆疊上放了什麼？原生 GDB 介面很陽春，裝上 pwndbg 之後，每走一步都會自動顯示暫存器、堆疊和組合語言，除錯會輕鬆很多。",
       sections: [
         {
           heading: "安裝 pwndbg",
@@ -557,8 +557,8 @@ export const ctfToolGuides: Guide[] = [
           ],
         },
         {
-          heading: "常見的坑",
-          body: ["除錯器裡的環境和實際執行不完全一樣。"],
+          heading: "容易踩雷的地方",
+          body: ["要注意，除錯器裡的環境跟實際執行不完全一樣。"],
           list: [
             "GDB 會關閉 ASLR，所以除錯時位址固定、實際執行時會變；用 `aslr on` 模擬真實情況",
             "GDB 會加入額外的環境變數，堆疊位址會和直接執行差幾十 bytes",
@@ -635,7 +635,7 @@ export const ctfToolGuides: Guide[] = [
     zh: {
       title: "Ghidra 逆向入門：用反編譯器解 CTF Reverse 題",
       description: "匯入與分析程式、找到 main、重新命名變數、搜尋字串與交叉引用，以及常見的 flag 檢查寫法。",
-      lead: "Reverse 題給你一個執行檔，flag 的檢查邏輯就藏在裡面。Ghidra 是 NSA 開源的逆向工具，能把機器碼還原成類似 C 的程式碼，免費且功能完整，是入門的首選。",
+      lead: "Reverse 題丟給你一個執行檔，flag 的檢查邏輯就藏在裡面。Ghidra 是 NSA 開源的逆向工具，能把機器碼還原成接近 C 的程式碼，免費又夠用，很適合當作入門的第一個逆向工具。",
       sections: [
         {
           heading: "安裝與開啟第一個檔案",
@@ -667,8 +667,8 @@ export const ctfToolGuides: Guide[] = [
           code: "# 範例：程式做 input[i] ^ 0x37 後和 target 比較\ntarget = [0x51, 0x5b, 0x56, 0x50]\nprint(bytes(b ^ 0x37 for b in target))   # b'flag'",
         },
         {
-          heading: "常見的坑",
-          body: ["反編譯結果不是原始程式碼，有時會誤導。"],
+          heading: "容易踩雷的地方",
+          body: ["反編譯出來的不是原始碼，有時候反而會誤導你。"],
           list: [
             "陣列常被拆成好幾個 `undefined8` 變數，記得依記憶體順序與 little-endian 重組",
             "反編譯可能漏掉被混淆或自我修改的程式碼，必要時搭配 GDB 動態觀察",
@@ -751,7 +751,7 @@ export const ctfToolGuides: Guide[] = [
     zh: {
       title: "Burp Suite 教學：Web CTF 的攔截、重送與比對",
       description: "Burp Suite Community 的 Proxy、Repeater、Intruder 與 Decoder 用法，以及 Web 題的測試流程。",
-      lead: "Web 題的關鍵常常在瀏覽器「沒讓你改」的地方：隱藏欄位、Cookie、Header。Burp Suite 站在瀏覽器和伺服器中間，讓你看見並修改每一個請求。",
+      lead: "Web 題的突破口，常常就在瀏覽器「不讓你改」的地方：隱藏欄位、Cookie、Header。Burp Suite 夾在瀏覽器和伺服器中間，每一個請求都能先攔下來看，改完再送出去。",
       sections: [
         {
           heading: "設定：用內建瀏覽器最省事",
@@ -778,8 +778,8 @@ export const ctfToolGuides: Guide[] = [
           ],
         },
         {
-          heading: "常見的坑",
-          body: ["多數設定問題都出在憑證與範圍。"],
+          heading: "容易踩雷的地方",
+          body: ["設定卡關的話，多半是憑證或範圍的問題。"],
           list: [
             "用自己的瀏覽器時，沒有安裝 Burp CA 憑證就會一直出現 HTTPS 警告",
             "Intercept 開著卻忘了按 Forward，網頁會看起來像當掉",
@@ -859,7 +859,7 @@ export const ctfToolGuides: Guide[] = [
     zh: {
       title: "sqlmap 教學：SQL Injection 題的自動化測試",
       description: "從單一網址或 Burp 請求檔開始，列出資料庫、資料表並匯出欄位，附手動確認注入點的方法。",
-      lead: "SQL Injection 題的流程很固定：確認注入點、判斷資料庫、一路列到存放 flag 的欄位。sqlmap 能自動完成大部分步驟，但先手動確認注入點，能省下大量等待時間。",
+      lead: "SQL Injection 題的套路其實很固定：找到注入點、判斷資料庫種類，再一路往下列到放 flag 的欄位。sqlmap 能幫你自動跑完大部分流程，不過先花一分鐘手動確認注入點，可以省下很多乾等的時間。",
       sections: [
         {
           heading: "先手動確認，再交給 sqlmap",
@@ -879,8 +879,8 @@ export const ctfToolGuides: Guide[] = [
           list: ["`--level` 1–5 決定測試位置的範圍，3 以上會測 Cookie 與 User-Agent", "`--risk` 1–3 決定酬載的風險，高 risk 可能修改資料，只在題目環境使用", "被過濾時試試 `--tamper=space2comment` 等繞過腳本"],
         },
         {
-          heading: "常見的坑",
-          body: ["sqlmap 很強，但也很容易「看起來沒效」。"],
+          heading: "容易踩雷的地方",
+          body: ["sqlmap 很強，但也很常讓人覺得「怎麼沒反應」。"],
           list: [
             "sqlmap 會快取結果；改了題目或參數後沒反應，加上 `--flush-session` 重新開始",
             "時間盲注非常慢，用 `--technique=B` 或 `--technique=U` 限定較快的方法",
@@ -953,7 +953,7 @@ export const ctfToolGuides: Guide[] = [
     zh: {
       title: "Volatility 3 教學：記憶體鑑識題的分析步驟",
       description: "用 Volatility 3 查看系統資訊、行程、命令列、網路連線並匯出檔案，附 Volatility 2 的差異說明。",
-      lead: "記憶體鑑識題給你一份幾 GB 的 RAM 映像，裡面有當時執行的程式、打過的指令、開過的檔案。Volatility 是分析這類映像的標準工具，3 版改用 Python 3，也不再需要手動指定 profile。",
+      lead: "記憶體鑑識題會給你一份好幾 GB 的 RAM 映像，當下開著的程式、打過的指令、開過的檔案通通在裡面。Volatility 是分析這類映像的標準工具；3 版改用 Python 3，也不用再手動猜 profile，對新手友善很多。",
       sections: [
         {
           heading: "安裝與第一個指令",
@@ -972,8 +972,8 @@ export const ctfToolGuides: Guide[] = [
           code: "vol -f memory.raw -o out windows.dumpfiles --virtaddr 0xfa8001234567\nvol -f memory.raw -o out windows.memmap --pid 1234 --dump\nstrings -el out/pid.1234.dmp | grep -i flag    # -el 搜尋 UTF-16LE 字串",
         },
         {
-          heading: "常見的坑",
-          body: ["Volatility 3 與網路上大量的 Volatility 2 教學不相容。"],
+          heading: "容易踩雷的地方",
+          body: ["網路上很多教學還停留在 Volatility 2，指令跟 3 版不相容，照抄很容易卡住。"],
           list: [
             "Volatility 2 的 `--profile=Win7SP1x64` 和 `imageinfo` 在 3 版都不存在，改用 `windows.info`",
             "Linux／macOS 映像需要對應核心版本的符號表（ISF），沒有就無法分析",
