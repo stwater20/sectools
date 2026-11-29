@@ -13,6 +13,7 @@ import { htmlLang, languageAlternates, localePath, ogLocale, type Locale } from 
 import { absoluteUrl, jsonLd, siteName } from "@/lib/site";
 import { guidesForTool } from "@/lib/guides";
 import { findTool } from "@/lib/tool-catalog";
+import { recipesForTool } from "@/lib/recipe-presets";
 import { format, ui } from "@/lib/ui";
 
 const brand = { zh: siteName, en: "SecTools Security Toolkit" };
@@ -91,7 +92,6 @@ export function ToolPage({ slug, locale }: { slug: string; locale: Locale }) {
         { "@type": "ListItem", position: 3, name: tool.name, item: pageUrl },
       ],
     },
-    { "@context": "https://schema.org", "@type": "FAQPage", inLanguage: htmlLang[locale], mainEntity: faqs.map((faq) => ({ "@type": "Question", name: faq.question, acceptedAnswer: { "@type": "Answer", text: faq.answer } })) },
   ];
 
   return (
@@ -155,6 +155,20 @@ export function ToolPage({ slug, locale }: { slug: string; locale: Locale }) {
                 <Link key={item.slug} href={localePath(locale, `/guides/${item.slug}/`)}>
                   <span aria-hidden="true">{item.icon}</span>
                   <div><strong>{item[locale].title}</strong></div>
+                  <b aria-hidden="true">→</b>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+        {recipesForTool(tool.slug).length > 0 && (
+          <section className="container related-tools tool-recipe-links" aria-labelledby="tool-recipes">
+            <div className="section-heading"><div><h2 id="tool-recipes">{locale === "en" ? "Worked recipes" : "相關範例配方"}</h2></div></div>
+            <div className="related-grid">
+              {recipesForTool(tool.slug).map((item) => (
+                <Link key={item.slug} href={localePath(locale, `/recipes/${item.slug}/`)}>
+                  <span aria-hidden="true">⛓</span>
+                  <div><strong>{item[locale].title}</strong><small>{item[locale].description}</small></div>
                   <b aria-hidden="true">→</b>
                 </Link>
               ))}

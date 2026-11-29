@@ -34,7 +34,9 @@ test("tool pages include Traditional Chinese SEO metadata and indexable guidance
   assert.match(page, /format\(strings\.howTo, tool\.name\)/);
   assert.match(ui, /howTo: "操作步驟"/);
   assert.match(ui, /useCases: "適用情境"/);
-  assert.match(page, /FAQPage/);
+  // The generic FAQ is identical on every tool page, so it is not marked up as FAQPage.
+  assert.doesNotMatch(page, /FAQPage/);
+  assert.match(page, /recipesForTool\(tool\.slug\)/);
   assert.match(page, /BreadcrumbList/);
   assert.match(page, /inLanguage: htmlLang\[locale\]/);
   assert.match(page, /languages: languageAlternates\(path\)/);
