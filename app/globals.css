@@ -943,6 +943,16 @@ kbd { display: inline-block; min-width: 20px; border: 1px solid var(--line-dark)
 .guide-tools b { color: var(--orange); }
 .guide-faq { border-bottom: 0 !important; }
 .guide-list .category-list__icon { font-size: 22px; }
+.guide-group .section-heading { margin-bottom: 20px; }
+.guide-group .section-heading h2 { font-size: clamp(24px, 3vw, 32px); }
+.guide-group .section-heading p { max-width: 620px; margin-top: 8px; }
+.guide-group__count { color: var(--subtle); font: 700 13px/1 var(--mono); }
+.guide-group + .guide-group { padding-top: 64px; }
+.guide-code { position: relative; margin: 4px 0 18px; border-radius: 14px; background: var(--code-bg); }
+.guide-code pre { margin: 0; padding: 20px 22px; overflow-x: auto; color: var(--code-ink); font: 13.5px/1.85 var(--mono); tab-size: 4; }
+.guide-article .guide-code code { padding: 0; border: 0; background: none; font: inherit; color: inherit; overflow-wrap: normal; }
+.guide-code button { position: absolute; top: 10px; right: 10px; padding: 5px 11px; border: 1px solid #ffffff26; border-radius: 8px; background: #ffffff12; color: #c9d3cf; font: 600 12px/1.2 var(--sans); cursor: pointer; transition: background .2s; }
+.guide-code button:hover { background: #ffffff24; }
 @media (max-width: 900px) {
   .guide-layout { grid-template-columns: 1fr; gap: 24px; padding-top: 32px; }
   .guide-toc { position: static; }

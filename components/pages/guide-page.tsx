@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { CodeBlock } from "@/components/code-block";
 import { SiteFooter, SiteHeader } from "@/components/site-shell";
 import { localizedTools } from "@/lib/content";
 import { findGuide, guides } from "@/lib/guides";
@@ -61,19 +62,25 @@ export function GuidesIndexPage({ locale }: { locale: Locale }) {
             <p className="category-hero__lead">{strings.guidesLead}</p>
           </div>
         </section>
-        <section className="container category-tools" aria-label={strings.guidesTitle}>
-          <ol className="category-list guide-list">
-            {guides.map((guide) => (
-              <li key={guide.slug}>
-                <Link href={localePath(locale, `/guides/${guide.slug}/`)}>
-                  <span className="category-list__icon" aria-hidden="true">{guide.icon}</span>
-                  <span className="category-list__body"><strong>{guide[locale].title}</strong><p>{guide[locale].description}</p></span>
-                  <b aria-hidden="true">→</b>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </section>
+        {[
+          { key: "topics", title: strings.guideSeriesTopics, lead: "", items: guides.filter((guide) => !guide.series) },
+          { key: "ctf-tools", title: strings.guideSeriesCtfTools, lead: strings.guideSeriesCtfToolsLead, items: guides.filter((guide) => guide.series === "ctf-tools") },
+        ].map((group) => (
+          <section key={group.key} id={group.key} className="container category-tools guide-group" aria-labelledby={`${group.key}-title`}>
+            <div className="section-heading"><div><h2 id={`${group.key}-title`}>{group.title}</h2>{group.lead && <p>{group.lead}</p>}</div><span className="guide-group__count">{group.items.length}</span></div>
+            <ol className="category-list guide-list">
+              {group.items.map((guide) => (
+                <li key={guide.slug}>
+                  <Link href={localePath(locale, `/guides/${guide.slug}/`)}>
+                    <span className="category-list__icon" aria-hidden="true">{guide.icon}</span>
+                    <span className="category-list__body"><strong>{guide[locale].title}</strong><p>{guide[locale].description}</p></span>
+                    <b aria-hidden="true">→</b>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
       </main>
       <SiteFooter locale={locale} />
     </div>
@@ -106,7 +113,8 @@ export function GuidePage({ slug, locale }: { slug: string; locale: Locale }) {
   const tools = localizedTools(locale);
   const toolOf = (toolSlug: string) => tools.find((tool) => tool.slug === toolSlug);
   const pageUrl = absoluteUrl(localePath(locale, `/guides/${slug}/`));
-  const others = guides.filter((item) => item.slug !== slug);
+  // Prefer guides from the same series, then fill with the rest.
+  const others = [...guides.filter((item) => item.slug !== slug && item.series === guide.series), ...guides.filter((item) => item.slug !== slug && item.series !== guide.series)];
   const structuredData = [
     {
       "@context": "https://schema.org", "@type": "TechArticle", headline: copy.title, description: copy.description, inLanguage: htmlLang[locale], url: pageUrl,
@@ -152,6 +160,7 @@ export function GuidePage({ slug, locale }: { slug: string; locale: Locale }) {
               <section key={section.heading} id={sectionId(index)} aria-labelledby={`${sectionId(index)}-title`}>
                 <h2 id={`${sectionId(index)}-title`}>{section.heading}</h2>
                 {section.body.map((paragraph) => <p key={paragraph}>{rich(paragraph)}</p>)}
+                {section.code && <CodeBlock code={section.code} copyLabel={strings.guideCopy} copiedLabel={strings.guideCopied} />}
                 {section.list && <ul>{section.list.map((item) => <li key={item}>{rich(item)}</li>)}</ul>}
                 {section.tools && (
                   <div className="guide-tools">

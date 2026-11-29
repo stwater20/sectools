@@ -1,11 +1,13 @@
 // Long-form guides that answer common search questions and point to the matching tools.
 // Inline `code` in body text is rendered as <code>. Tool slugs in `tools` become linked cards.
 
-export type GuideSection = { heading: string; body: string[]; list?: string[]; tools?: string[] };
-export type GuideCopy = { title: string; description: string; lead: string; sections: GuideSection[]; faq: Array<{ question: string; answer: string }> };
-export type Guide = { slug: string; icon: string; published: string; updated: string; tools: string[]; zh: GuideCopy; en: GuideCopy };
+import { ctfToolGuides } from "./guides-ctf-tools.ts";
 
-export const guides: Guide[] = [
+export type GuideSection = { heading: string; body: string[]; list?: string[]; /** Shell or code shown as a copyable block. */ code?: string; tools?: string[] };
+export type GuideCopy = { title: string; description: string; lead: string; sections: GuideSection[]; faq: Array<{ question: string; answer: string }> };
+export type Guide = { slug: string; /** Guides in a series are grouped on the index. */ series?: "ctf-tools"; icon: string; published: string; updated: string; tools: string[]; zh: GuideCopy; en: GuideCopy };
+
+const topicGuides: Guide[] = [
   {
     slug: "ctf-beginner-toolkit",
     icon: "🚩",
@@ -762,6 +764,8 @@ export const guides: Guide[] = [
     },
   },
 ];
+
+export const guides: Guide[] = [...topicGuides, ...ctfToolGuides];
 
 export function findGuide(slug: string) {
   return guides.find((guide) => guide.slug === slug);
