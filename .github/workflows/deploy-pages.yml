@@ -50,6 +50,9 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           npm run test:e2e
+      # Bundle the built site with local launchers as a ZIP that works without Internet (/offline/).
+      - name: Build offline package
+        run: sh scripts/offline-package.sh
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out

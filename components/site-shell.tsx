@@ -50,6 +50,7 @@ export function SiteHeader({ compact = false, locale = "zh", path = "/" }: { com
               <Link href={localePath(locale, "/learn/")}>{locale === "zh" ? "CTF 學習" : "CTF learning"}</Link>
               <Link href={localePath(locale, "/categories/everyday/")}>{locale === "zh" ? "日常工具" : "Everyday tools"}</Link>
               <Link href={localePath(locale, "/guides/")}>{strings.navGuides}</Link>
+              <Link href={localePath(locale, "/offline/")}>{locale === "zh" ? "離線版下載" : "Offline edition"}</Link>
               <Link href={localePath(locale, "/about/")}>{strings.navAbout}</Link>
             </nav>
           </details>
@@ -87,6 +88,7 @@ export function SiteFooter({ locale = "zh" }: { locale?: Locale }) {
           <Link className="site-footer__about" href={localePath(locale, "/recipes/")}>{locale === "zh" ? "配方庫與工作區" : "Recipe library & workspace"}</Link>
           <Link className="site-footer__about" href={localePath(locale, "/guides/")}>{strings.guideAll}</Link>
           <Link className="site-footer__about" href={localePath(locale, "/learn/")}>{locale === "zh" ? "CTF 學習路徑" : "CTF learning path"}</Link>
+          <Link className="site-footer__about" href={localePath(locale, "/offline/")}>{locale === "zh" ? "離線版下載" : "Offline edition"}</Link>
         </div>
         <nav className="site-footer__nav" aria-label={strings.footerNav}>
           {localizedCategories(locale).map((category) => (

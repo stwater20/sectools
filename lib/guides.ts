@@ -132,6 +132,159 @@ const topicGuides: Guide[] = [
     },
   },
   {
+    slug: "ctf-competition-rules",
+    icon: "🏁",
+    published: "2026-11-29",
+    updated: "2026-11-29",
+    tools: ["recipe-chain", "layered-decoder", "hash-identifier", "cyclic-pattern", "pcap-summary-analyzer"],
+    zh: {
+      title: "CTF 比賽規則與賽制：Jeopardy、攻防賽與計分方式",
+      description: "第一次參加 CTF 前要知道的賽制、計分、Flag 提交與常見禁止事項，以及比賽前的準備清單。",
+      lead: "CTF（Capture The Flag）是資安技術競賽：在題目或系統裡找出一段稱為 Flag 的字串，提交後得分。不同比賽的賽制和規則差很多，報名前先讀懂規則，能避免白白丟分，甚至被取消資格。",
+      sections: [
+        {
+          heading: "Flag 是什麼、怎麼提交",
+          body: [
+            "Flag 是主辦方藏在題目裡的一段字串，格式通常寫在規則或題目說明裡，例如 `flag{...}`、`AIS3{...}` 或 `picoCTF{...}`。找到後貼到計分板（scoreboard）的題目頁提交，正確就會得分。",
+            "格式不符的字串多半是誘餌或中間結果。提交前確認大小寫、括號與底線都完整；多數平台會限制錯誤提交的頻率，不要用猜的大量送出。",
+          ],
+        },
+        {
+          heading: "三種常見賽制",
+          body: ["比賽公告會寫明採用哪一種，準備方式也不同。"],
+          list: [
+            "Jeopardy（解題賽）：最常見。題目分成 Web、Pwn、Reverse、Crypto、Forensics、Misc 等類別，各有分數，解越多分越高。線上賽通常進行 24 到 48 小時",
+            "Attack-Defense（攻防賽）：每隊拿到一組相同的漏洞服務，要修補自己的漏洞，同時攻擊其他隊伍取得 Flag。Flag 每回合更新，服務掛掉也會被扣分。多用於決賽",
+            "King of the Hill：搶占同一台主機或服務並維持控制權，控制越久得分越多",
+          ],
+        },
+        {
+          heading: "計分方式",
+          body: [
+            "靜態計分時每題分數固定。現在更常見的是動態計分：解出的隊伍越多，該題分數越低，而且已解出的隊伍分數也會一起下降，所以冷門難題特別值錢。",
+            "同分時通常比較最後一次得分的時間，越早越前面。有些比賽會給每題第一個解出的隊伍額外分數（first blood），或讓提示（hint）需要扣分才能查看。",
+          ],
+        },
+        {
+          heading: "幾乎每場比賽都有的禁止事項",
+          body: ["違反這些規則常見的處分是取消資格，詳細內容以各比賽公告為準。"],
+          list: [
+            "攻擊計分板、比賽基礎設施或題目以外的系統",
+            "對題目伺服器進行 DoS，或用自動化工具大量掃描造成其他隊伍無法作答",
+            "在比賽期間和其他隊伍分享 Flag、解法或提示",
+            "一人同時加入多個隊伍，或超過規定的隊伍人數",
+            "比賽結束前公開 writeup（解題紀錄）",
+          ],
+        },
+        {
+          heading: "線上賽與現場賽",
+          body: [
+            "線上預賽在自己的電腦作答，可以自由使用網路。現場決賽則可能限制網路、只開放比賽網段，或禁止攜帶特定設備。事先把常用工具、字典檔與參考資料準備成離線可用的版本，比賽時就不會卡住。",
+          ],
+        },
+        {
+          heading: "新手可以從哪些比賽開始",
+          body: ["先從有練習題和新手區的比賽開始，再參加正式的團體賽。"],
+          list: [
+            "picoCTF：卡內基美隆大學舉辦，以學生為對象，賽後題目長期開放練習",
+            "AIS3 MyFirstCTF 與 Pre-exam：台灣教育部 AIS3 計畫的入門賽與暑期課程選拔",
+            "HITCON CTF：台灣規模最大的國際賽之一，難度較高，適合有基礎後挑戰",
+            "CTFtime.org：全球賽事行事曆與隊伍排名，可依權重判斷比賽規模",
+          ],
+        },
+        {
+          heading: "比賽前的準備清單",
+          body: ["前一天準備好，比賽開始後就能專心解題。"],
+          list: [
+            "準備一台 Linux 虛擬機（例如 Kali），裝好 pwntools、Ghidra、Wireshark 等常用工具",
+            "下載 rockyou.txt 等字典檔，與常用工具的離線版本",
+            "建立隊伍共用筆記，記錄每題的進度與嘗試過的方法，避免重工",
+            "依專長分工，並約定卡關多久就換人或換題",
+          ],
+          tools: ["recipe-chain", "layered-decoder", "cyclic-pattern", "pcap-summary-analyzer"],
+        },
+      ],
+      faq: [
+        { question: "完全沒經驗可以參加嗎？", answer: "可以。picoCTF、AIS3 MyFirstCTF 這類比賽就是為新手設計，題目由淺入深，賽後也能看別人的 writeup 學習。" },
+        { question: "比賽可以使用 AI 工具嗎？", answer: "各比賽規定不同，有些明確允許，有些限制或禁止。請以該場比賽的規則為準，有疑問時在開賽前詢問主辦方。" },
+        { question: "什麼時候可以公開 writeup？", answer: "通常在比賽正式結束、計分板凍結之後。有些比賽會另外公告時間，或要求等獎項公布後再發表。" },
+      ],
+    },
+    en: {
+      title: "CTF Competition Rules and Formats: Jeopardy, Attack-Defense and Scoring",
+      description: "What to know before your first CTF: formats, scoring, flag submission, common prohibitions and a preparation checklist.",
+      lead: "A CTF (Capture The Flag) is a security competition: you find a string called a flag inside a challenge or system and submit it for points. Formats and rules vary widely, so read them before you register to avoid lost points or disqualification.",
+      sections: [
+        {
+          heading: "What a flag is and how to submit it",
+          body: [
+            "A flag is a string the organizers hide in a challenge. Its format is stated in the rules or challenge text, such as `flag{...}`, `AIS3{...}` or `picoCTF{...}`. Paste it into the challenge page on the scoreboard; a correct flag scores.",
+            "Strings that do not match the format are usually decoys or intermediate results. Check case, braces and underscores before submitting. Most platforms rate-limit wrong submissions, so do not guess in bulk.",
+          ],
+        },
+        {
+          heading: "Three common formats",
+          body: ["The announcement states which one is used, and each needs different preparation."],
+          list: [
+            "Jeopardy: the most common. Challenges are grouped into Web, Pwn, Reverse, Crypto, Forensics, Misc and more, each with points. Online events usually run 24 to 48 hours",
+            "Attack-Defense: every team gets the same vulnerable services, patches its own and attacks others for flags. Flags rotate each round and downtime costs points. Common in finals",
+            "King of the Hill: teams fight to take and hold the same host or service, scoring for as long as they keep control",
+          ],
+        },
+        {
+          heading: "Scoring",
+          body: [
+            "With static scoring each challenge has a fixed value. Dynamic scoring is now more common: the more teams solve a challenge, the fewer points it is worth, including for teams that solved it earlier. Rarely solved challenges are therefore especially valuable.",
+            "Ties are usually broken by the time of the last score, earliest first. Some events add first-blood bonuses for the first solve, or charge points for hints.",
+          ],
+        },
+        {
+          heading: "Prohibitions found in almost every event",
+          body: ["Disqualification is the usual penalty. Each event's announcement has the details."],
+          list: [
+            "Attacking the scoreboard, infrastructure or any system outside the challenges",
+            "DoSing challenge servers, or scanning so heavily that other teams cannot play",
+            "Sharing flags, solutions or hints with other teams during the event",
+            "Joining several teams or exceeding the team size limit",
+            "Publishing writeups before the event ends",
+          ],
+        },
+        {
+          heading: "Online and onsite events",
+          body: [
+            "Online qualifiers are played from your own machine with full Internet access. Onsite finals may restrict the network to the competition segment or ban certain devices. Prepare offline copies of your tools, wordlists and references so nothing blocks you on the day.",
+          ],
+        },
+        {
+          heading: "Where beginners can start",
+          body: ["Start with events that offer practice and beginner tracks, then move on to team competitions."],
+          list: [
+            "picoCTF: run by Carnegie Mellon University for students, with challenges kept open for practice",
+            "AIS3 MyFirstCTF and Pre-exam: the beginner contest and summer-school qualifier of Taiwan's AIS3 programme",
+            "HITCON CTF: one of Taiwan's largest international events; challenging, best after you have the basics",
+            "CTFtime.org: a global calendar and team rankings, with event weights indicating scale",
+          ],
+        },
+        {
+          heading: "A preparation checklist",
+          body: ["Get ready the day before so you can focus on solving once it starts."],
+          list: [
+            "Set up a Linux VM such as Kali with pwntools, Ghidra, Wireshark and your usual tools",
+            "Download wordlists such as rockyou.txt and offline copies of the tools you rely on",
+            "Create a shared team notebook for each challenge's progress and attempts",
+            "Split work by strength and agree when to swap people or challenges after getting stuck",
+          ],
+          tools: ["recipe-chain", "layered-decoder", "cyclic-pattern", "pcap-summary-analyzer"],
+        },
+      ],
+      faq: [
+        { question: "Can I take part with no experience?", answer: "Yes. Events such as picoCTF and AIS3 MyFirstCTF are designed for beginners, ramp up gradually, and published writeups help you learn afterwards." },
+        { question: "Are AI tools allowed?", answer: "Rules vary: some events allow them, others restrict or ban them. Follow each event's rules and ask the organizers before it starts if unsure." },
+        { question: "When can I publish a writeup?", answer: "Usually after the event ends and the scoreboard freezes. Some events announce a separate date or ask you to wait until prizes are announced." },
+      ],
+    },
+  },
+  {
     slug: "identify-encoding",
     icon: "🔤",
     published: "2026-10-24",

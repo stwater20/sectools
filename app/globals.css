@@ -948,6 +948,13 @@ kbd { display: inline-block; min-width: 20px; border: 1px solid var(--line-dark)
 .guide-group .section-heading p { max-width: 620px; margin-top: 8px; }
 .guide-group__count { color: var(--subtle); font: 700 13px/1 var(--mono); }
 .guide-group + .guide-group { padding-top: 64px; }
+.offline-steps { padding-top: 24px; }
+.offline-steps h2, .offline-article h2 { margin: 0 0 16px; font-size: clamp(22px, 2.6vw, 28px); font-weight: 700; letter-spacing: -.025em; }
+.offline-steps strong { color: var(--ink); }
+.offline-article { padding: 48px 0 72px; }
+.offline-article > section { padding-bottom: 32px; margin-bottom: 32px; border-bottom: 1px solid var(--line); }
+.offline-article > section:last-child { border-bottom: 0; }
+.offline-article .guide-code code { padding: 0; border: 0; background: none; font: inherit; color: inherit; overflow-wrap: normal; }
 .guide-code { position: relative; margin: 4px 0 18px; border-radius: 14px; background: var(--code-bg); }
 .guide-code pre { margin: 0; padding: 20px 22px; overflow-x: auto; color: var(--code-ink); font: 13.5px/1.85 var(--mono); tab-size: 4; }
 .guide-article .guide-code code { padding: 0; border: 0; background: none; font: inherit; color: inherit; overflow-wrap: normal; }

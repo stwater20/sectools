@@ -24,6 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/recipes/", changeFrequency: "weekly", priority: 0.9 },
     ...recipePresets.map((preset) => ({ path: `/recipes/${preset.slug}/`, changeFrequency: "monthly" as const, priority: 0.8 })),
     { path: "/cyberchef-alternative/", changeFrequency: "monthly", priority: 0.7 },
+    { path: "/offline/", changeFrequency: "monthly", priority: 0.7 },
     { path: "/about/", changeFrequency: "yearly", priority: 0.4 },
   ];
   const locales: Locale[] = ["zh", "en"];
