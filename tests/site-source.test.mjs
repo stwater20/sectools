@@ -187,3 +187,15 @@ test("the tool site's structured-data names stay distinct from the parent site s
   assert.doesNotMatch(alternate, /"SecTools(?:\.tw)?"/);
   assert.match(alternate, /"資安工具箱"/);
 });
+
+test("every tool has bilingual documentation with three pitfalls", async () => {
+  const { toolDocs } = await import("../lib/tool-docs.ts");
+  const { toolCatalog } = await import("../lib/tool-catalog.ts");
+  assert.deepEqual(Object.keys(toolDocs).sort(), toolCatalog.map((tool) => tool.slug).sort());
+  for (const [slug, doc] of Object.entries(toolDocs)) {
+    for (const locale of ["zh", "en"]) {
+      assert.equal(doc.pitfalls[locale].length, 3, slug);
+      if (doc.example) assert.ok(doc.example.note[locale], slug);
+    }
+  }
+});

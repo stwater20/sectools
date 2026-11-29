@@ -14,6 +14,7 @@ import { absoluteUrl, jsonLd, siteName } from "@/lib/site";
 import { guidesForTool } from "@/lib/guides";
 import { findTool } from "@/lib/tool-catalog";
 import { recipesForTool } from "@/lib/recipe-presets";
+import { docText, toolDocs } from "@/lib/tool-docs";
 import { format, ui } from "@/lib/ui";
 
 const brand = { zh: siteName, en: "SecTools Security Toolkit" };
@@ -72,6 +73,7 @@ export function ToolPage({ slug, locale }: { slug: string; locale: Locale }) {
   const related = localizedRelated(source, locale, 6);
   const everyday = category.slug === "everyday";
   const faqs = faqsFor(locale, everyday);
+  const doc = toolDocs[slug];
   const pageUrl = absoluteUrl(localePath(locale, `/${tool.slug}/`));
   const structuredData = [
     {
@@ -124,27 +126,50 @@ export function ToolPage({ slug, locale }: { slug: string; locale: Locale }) {
           <div className="workbench-header"><span>WORKBENCH</span><p>{slug === "recipe-chain" ? (locale === "en" ? "Local processing · Files up to 10 MB · Recipes saved only on request" : "本機運算 · 檔案上限 10 MB · 配方按儲存才保留") : strings.workbenchMeta}</p></div>
           <div className="workbench"><LocaleProvider locale={locale}><HandoffReceiver slug={tool.slug} /><ToolWorkbench slug={tool.slug} /></LocaleProvider></div>
         </section>
-        <section className="container tool-guide">
-          <div className="tool-guide__grid">
-            <article>
-
-              <h2>{format(strings.howTo, tool.name)}</h2>
-              <p>{guide.intro}</p>
-              <ol>{guide.steps.map((step) => <li key={step}>{step}</li>)}</ol>
-            </article>
-            <article>
-
-              <h2>{format(strings.useCases, tool.name)}</h2>
-              <ul>{guide.useCases.map((useCase) => <li key={useCase}>{useCase}</li>)}</ul>
+        <section className="container tool-docs" aria-label={format(strings.howTo, tool.name)}>
+          <nav className="tool-docs__toc" aria-label={strings.onThisPage}>
+            <span>{strings.onThisPage}</span>
+            <a href="#how-to">{strings.howTo}</a>
+            {doc?.example && <a href="#example">{strings.exampleTitle}</a>}
+            {doc && <a href="#pitfalls">{strings.pitfallsTitle}</a>}
+            <a href="#use-cases">{strings.useCases}</a>
+            <a href="#faq">{strings.faqTitle}</a>
+          </nav>
+          <div className="tool-docs__body">
+            <section className="doc-block" id="how-to" aria-labelledby="how-to-title">
+              <h2 id="how-to-title">{format(strings.howTo, tool.name)}</h2>
+              <p className="doc-lead">{guide.intro}</p>
+              <ol className="doc-steps">{guide.steps.map((step, index) => <li key={step}><b aria-hidden="true">{String(index + 1).padStart(2, "0")}</b><p>{step}</p></li>)}</ol>
+            </section>
+            {doc?.example && (
+              <section className="doc-block" id="example" aria-labelledby="example-title">
+                <h2 id="example-title">{strings.exampleTitle}</h2>
+                <div className="doc-example">
+                  <div><span>{strings.exampleInput}</span><pre>{docText(doc.example.input, locale)}</pre></div>
+                  <div><span>{strings.exampleOutput}</span><pre>{docText(doc.example.output, locale)}</pre></div>
+                </div>
+                <p className="doc-note">{doc.example.note[locale]}</p>
+              </section>
+            )}
+            {doc && (
+              <section className="doc-block" id="pitfalls" aria-labelledby="pitfalls-title">
+                <h2 id="pitfalls-title">{strings.pitfallsTitle}</h2>
+                <ul className="doc-pitfalls">{doc.pitfalls[locale].map((item) => <li key={item}>{item}</li>)}</ul>
+              </section>
+            )}
+            <section className="doc-block" id="use-cases" aria-labelledby="use-cases-title">
+              <h2 id="use-cases-title">{format(strings.useCases, tool.name)}</h2>
+              <ul className="doc-uses">{guide.useCases.map((useCase) => <li key={useCase}>{useCase}</li>)}</ul>
               <p className="search-terms">{strings.relatedTerms}{tool.tags.join(locale === "en" ? ", " : "、")}</p>
-            </article>
-          </div>
-          <div className="tool-faq">
-
-            <h2>{format(strings.faqTitle, tool.name)}</h2>
-            {faqs.map((faq) => <details key={faq.question}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
+            </section>
+            <section className="doc-block tool-faq" id="faq" aria-labelledby="faq-title">
+              <h2 id="faq-title">{format(strings.faqTitle, tool.name)}</h2>
+              {!everyday && <p className="doc-safety"><strong>{strings.securityTitle}</strong>{strings.securityBody}</p>}
+              {faqs.map((faq) => <details key={faq.question}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
+            </section>
           </div>
         </section>
+        <div className="tool-more">
         <LearningToolLessons slug={tool.slug} locale={locale} />
         <WorkflowLinks locale={locale} toolSlug={tool.slug} />
         {guidesForTool(tool.slug).length > 0 && (
@@ -175,10 +200,6 @@ export function ToolPage({ slug, locale }: { slug: string; locale: Locale }) {
             </div>
           </section>
         )}
-        {!everyday && <section className="container tool-notes">
-          <div><h2>{strings.securityTitle}</h2></div>
-          <p>{strings.securityBody}</p>
-        </section>}
         <section className="container related-tools" aria-labelledby="related-title">
           <div className="section-heading">
             <div><h2 id="related-title">{strings.relatedTitle}</h2></div>
@@ -194,6 +215,7 @@ export function ToolPage({ slug, locale }: { slug: string; locale: Locale }) {
             ))}
           </div>
         </section>
+        </div>
       </main>
       <SiteFooter locale={locale} />
     </div>
