@@ -1,4 +1,4 @@
-export type ToolCategory = "編碼與雜湊" | "威脅分析" | "網路與風險" | "密碼與驗證" | "鑑識與分析" | "CTF 工具" | "日常工具";
+export type ToolCategory = "編碼與雜湊" | "威脅分析" | "網路與風險" | "密碼與驗證" | "鑑識與分析" | "CTF 工具" | "開發者工具" | "日常工具";
 
 export type ToolDefinition = {
   slug: string;
@@ -90,6 +90,15 @@ export const categories: CategoryDefinition[] = [
     summary: "古典密碼、RSA、XOR、序列化與多層編碼。",
     intro: "依題目線索選工具，並記錄每一步結果。第一次練習可先從學習區的四個入門題目開始。",
     useCase: "解答密碼學、Pwn、Web 與資料編碼類 CTF 題目。",
+  },
+  {
+    name: "開發者工具",
+    label: "DEV",
+    slug: "developer",
+    title: "開發者工具：JSON、Regex 與 UUID",
+    summary: "JSON 格式化、正規表達式測試與 UUID 產生。",
+    intro: "寫程式、看日誌或寫偵測規則時常用的小工具。全部在瀏覽器裡處理，貼上 API 回應或設定檔也不會上傳。",
+    useCase: "閱讀 API 回應、撰寫比對規則、產生測試資料。",
   },
 ];
 
@@ -1167,6 +1176,19 @@ export const toolCatalog: ToolDefinition[] = [
     ]
   }
 },
+  {"slug": "md5-generator", "name": "MD5 產生器", "englishName": "MD5 Hash Generator", "description": "計算文字或檔案的 MD5，邊打字邊更新結果。", "category": "編碼與雜湊", "icon": "M5", "tags": ["md5", "hash", "checksum", "雜湊"], "status": "new", "guide": {"intro": "MD5 已經不安全，不能拿來存密碼或做數位簽章；但核對檔案下載、比對舊系統資料或解 CTF 時還是很常見。這裡同時支援文字與檔案。", "steps": ["在輸入框輸入文字，MD5 會即時算出來。", "要算檔案的 MD5，把檔案拖進下方區塊。", "複製結果，和官方公布的值或題目給的雜湊比對。"], "useCases": ["核對下載檔案和官方公布的 MD5 是否一致。", "比對舊系統或資料庫裡的 MD5 欄位。", "CTF 題目中計算或比對 MD5。"]}},
+  {"slug": "sha256-generator", "name": "SHA-256 產生器", "englishName": "SHA-256 Hash Generator", "description": "計算文字或檔案的 SHA-256，用來核對下載檔案與資料完整性。", "category": "編碼與雜湊", "icon": "256", "tags": ["sha256", "sha-256", "hash", "checksum", "雜湊"], "status": "new", "guide": {"intro": "SHA-256 是目前最常用的雜湊演算法，軟體下載頁、Git、憑證與區塊鏈都看得到它。文字會先轉成 UTF-8 再計算，檔案則直接讀取原始位元組。", "steps": ["輸入文字，SHA-256 會即時更新。", "需要核對檔案時，把檔案拖進下方區塊。", "把結果和官方公布的值逐字比對，一個字元不同就代表檔案不一樣。"], "useCases": ["核對軟體安裝檔是否被竄改。", "比對兩份檔案或兩段文字是否完全相同。", "產生資料的指紋，記錄在報告或鑑識紀錄中。"]}},
+  {"slug": "base32-codec", "name": "Base32 編解碼", "englishName": "Base32 Encoder & Decoder", "description": "把文字轉成 Base32，或把 Base32 還原成文字。", "category": "編碼與雜湊", "icon": "32", "tags": ["base32", "encode", "decode", "totp", "編碼"], "status": "new", "guide": {"intro": "Base32 只用 A–Z 和 2–7，結尾常補上 =。兩步驟驗證（TOTP）的金鑰、部分 DNS 外洩資料和 CTF 題目都很常見。解出來不是文字時，會改用 Hex 顯示原始位元組。", "steps": ["貼上文字或 Base32 字串。", "按編碼或解碼。", "檢查結果；如果還是一串編碼，可以交給多層編碼解碼器。"], "useCases": ["查看 TOTP 金鑰對應的原始位元組。", "解開 DNS 子網域裡的 Base32 外洩資料。", "CTF 題目中還原 Base32 字串。"]}},
+  {"slug": "base58-codec", "name": "Base58 編解碼", "englishName": "Base58 Encoder & Decoder", "description": "使用 Bitcoin 字元表編碼或解碼 Base58。", "category": "編碼與雜湊", "icon": "58", "tags": ["base58", "bitcoin", "encode", "decode", "編碼"], "status": "new", "guide": {"intro": "Base58 去掉了容易看錯的 0、O、I、l，常用在比特幣位址、IPFS 與部分短網址。這裡使用 Bitcoin 字元表，不含 Base58Check 的校驗碼驗證。", "steps": ["貼上文字或 Base58 字串。", "按編碼或解碼。", "解出來若不是文字，工具會以 Hex 顯示，方便再交給其他工具。"], "useCases": ["查看 Base58 字串背後的原始資料。", "CTF 題目中還原 Base58 編碼。", "產生不含易混淆字元的識別碼。"]}},
+  {"slug": "hex-codec", "name": "文字轉 Hex", "englishName": "Text to Hex Converter", "description": "把文字轉成十六進位，或把 Hex 還原成 UTF-8 文字。", "category": "編碼與雜湊", "icon": "0x", "tags": ["hex", "hexadecimal", "十六進位", "encode", "decode"], "status": "new", "guide": {"intro": "每個位元組會變成兩個 Hex 字元，中文在 UTF-8 中佔 3 個位元組。解碼時可以混用空白、冒號、逗號或 0x 前綴，工具會自動清掉。", "steps": ["貼上文字或 Hex，例如 66 6c 61 67。", "按編碼或解碼。", "複製結果；解碼失敗時，先確認 Hex 長度是偶數。"], "useCases": ["把封包或記憶體裡的 Hex 還原成文字。", "準備要寫進程式或 payload 的位元組。", "CTF 題目中還原 Hex 字串。"]}},
+  {"slug": "binary-text-converter", "name": "文字轉二進位", "englishName": "Text to Binary Converter", "description": "把文字轉成 8 位元一組的二進位，或把 0 和 1 還原成文字。", "category": "編碼與雜湊", "icon": "01", "tags": ["binary", "二進位", "bits", "ascii", "decode"], "status": "new", "guide": {"intro": "每個位元組寫成 8 個 0 或 1。解碼時空白可有可無，但總長度必須是 8 的倍數，少了前導 0 就會整段錯位。", "steps": ["貼上文字，或貼上 01100110 這類二進位字串。", "按編碼或解碼。", "解碼失敗時，檢查是否少打了前導 0。"], "useCases": ["CTF 題目中把一長串 0 和 1 還原成 flag。", "教學示範字元在電腦裡如何儲存。", "檢查位元層級的資料內容。"]}},
+  {"slug": "html-entity-codec", "name": "HTML 實體編解碼", "englishName": "HTML Entity Encoder & Decoder", "description": "把 < > & 等字元轉成 HTML 實體，或把實體還原成文字。", "category": "編碼與雜湊", "icon": "&;", "tags": ["html entity", "escape", "xss", "&lt;", "編碼"], "status": "new", "guide": {"intro": "編碼會轉換 <、>、&、\" 和 ' 五個特殊字元，也可以選擇把中文等非 ASCII 字元轉成 &#數字;。解碼支援 &lt;、&#36039;、&#x8CC7; 等寫法。結果只以純文字顯示，不會執行。", "steps": ["貼上要轉換的文字或 HTML 實體。", "按編碼或解碼；需要時勾選非 ASCII 也轉換。", "複製結果，貼回程式碼或報告中。"], "useCases": ["在網頁中安全顯示使用者輸入或程式碼範例。", "還原 XSS 酬載中被編碼的字元。", "閱讀被轉義的 HTML 原始碼。"]}},
+  {"slug": "rot13", "name": "ROT13 轉換器", "englishName": "ROT13 Converter", "description": "把英文字母位移 13 位，同一個動作就能加密也能解密。", "category": "CTF 工具", "icon": "13", "tags": ["rot13", "caesar", "cipher", "ctf"], "status": "new", "guide": {"intro": "ROT13 是位移 13 的凱薩密碼。英文字母剛好 26 個，所以轉兩次就回到原文。數字、標點和中文都不會變；需要其他位移量時，請改用 Caesar 暴力枚舉。", "steps": ["貼上英文文字或密文。", "按轉換 ROT13。", "看結果是否通順；不通順就試試 Caesar 暴力枚舉。"], "useCases": ["CTF 題目裡把 synt{...} 還原成 flag{...}。", "論壇上隱藏劇透或謎題答案。", "教學示範最簡單的代換密碼。"]}},
+  {"slug": "spf-record-analyzer", "name": "SPF 記錄分析器", "englishName": "SPF Record Analyzer", "description": "逐項解釋 SPF 記錄，計算 DNS 查詢次數並找出危險設定。", "category": "威脅分析", "icon": "SPF", "tags": ["spf", "email", "dns", "phishing", "郵件安全"], "status": "new", "guide": {"intro": "SPF 決定哪些伺服器可以用你的網域寄信。貼上 TXT 記錄後，工具會解釋每個機制、計算查詢次數（上限 10 次），並標出 +all、ptr 等問題。這裡不會查詢 DNS，include 裡面的記錄需要另外查。", "steps": ["用 dig TXT example.com 取得以 v=spf1 開頭的記錄。", "貼上記錄並按分析 SPF。", "依警示調整記錄，修改後再貼一次確認。"], "useCases": ["設定公司網域的寄信來源。", "調查釣魚郵件時判斷寄件網域的保護程度。", "排查 SPF PermError 或查詢次數過多的問題。"]}},
+  {"slug": "dmarc-record-analyzer", "name": "DMARC 記錄分析器", "englishName": "DMARC Record Analyzer", "description": "解釋 DMARC 政策、報告與對齊設定，找出還沒擋住偽冒郵件的地方。", "category": "威脅分析", "icon": "DM", "tags": ["dmarc", "email", "dns", "phishing", "郵件安全"], "status": "new", "guide": {"intro": "DMARC 告訴收件端：SPF 和 DKIM 驗證失敗時要怎麼處理，報告要寄到哪裡。工具會逐項說明標籤，並提醒 p=none、pct 未滿 100、沒有 rua 等常見問題。", "steps": ["用 dig TXT _dmarc.example.com 取得記錄。", "貼上記錄並按分析 DMARC。", "依建議逐步把政策從 none 調整到 quarantine 或 reject。"], "useCases": ["導入 DMARC 時規劃政策與報告。", "檢查網域是否能有效阻擋偽冒寄件者。", "調查釣魚郵件時了解寄件網域的設定。"]}},
+  {"slug": "json-formatter", "name": "JSON 格式化", "englishName": "JSON Formatter & Validator", "description": "排版、壓縮與驗證 JSON，格式錯誤時指出出錯的行與字元。", "category": "開發者工具", "icon": "{}", "tags": ["json", "formatter", "validator", "api", "minify"], "status": "new", "guide": {"intro": "把擠成一行的 API 回應或設定檔貼進來，就能排成好讀的格式；也可以反過來壓成一行，或依字母排序欄位方便比對。內容只在瀏覽器裡解析，不會執行，也不會上傳。", "steps": ["貼上 JSON。", "按格式化或壓縮成一行，需要時調整縮排與排序。", "有錯誤時依提示的行號修正，例如多餘的逗號或缺少的引號。"], "useCases": ["閱讀 API 回應、日誌或設定檔。", "找出 JSON 格式錯誤的位置。", "排序欄位後比對兩份 JSON 的差異。"]}},
+  {"slug": "regex-tester", "name": "Regex 正規表達式測試", "englishName": "Regex Tester", "description": "即時測試 JavaScript 正規表達式，標示每筆符合內容與擷取群組。", "category": "開發者工具", "icon": ".*", "tags": ["regex", "regular expression", "正規表達式", "pattern", "javascript"], "status": "new", "guide": {"intro": "輸入 Pattern 和 Flags，測試文字中符合的部分會立刻標出來，下方列出每筆的位置與群組。比對在獨立的 Worker 執行，超過 1 秒會自動停止，避免災難性回溯（ReDoS）讓頁面當掉。", "steps": ["輸入 Pattern，例如 flag\\{([^}]+)\\}。", "設定 Flags（g 全部、i 不分大小寫、m 多行），貼上測試文字。", "查看標示與群組結果，調整到只符合你要的內容。"], "useCases": ["撰寫日誌搜尋、WAF 或偵測規則前先測試。", "從大量文字中擷取 flag、Email 或 IP。", "檢查 Pattern 是否有 ReDoS 風險。"]}},
+  {"slug": "uuid-generator", "name": "UUID 產生器", "englishName": "UUID Generator", "description": "產生 UUID v4 或依時間排序的 v7，也能解析 UUID 的版本與時間。", "category": "開發者工具", "icon": "ID", "tags": ["uuid", "guid", "uuid v4", "uuid v7", "random"], "status": "new", "guide": {"intro": "v4 完全隨機，最通用；v7 開頭是建立時間，排序後就是時間順序，適合當資料庫主鍵。右側可以貼上任何 UUID，查看版本、variant，以及 v1、v7 內含的時間。", "steps": ["選擇版本與數量，按產生 UUID。", "視需要切換大寫或拿掉連字號，再複製結果。", "要分析現有的 UUID 時，貼到右側欄位。"], "useCases": ["產生測試資料或資料庫主鍵。", "從日誌中的 UUID v1、v7 推算建立時間。", "確認系統產生的 UUID 版本是否符合預期。"]}},
 ];
 
 export function findTool(slug: string) {

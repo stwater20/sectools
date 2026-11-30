@@ -441,6 +441,97 @@ export const toolDocs: Record<string, ToolDoc> = {
       en: ["Never run pickle.load or torch.load on untrusted .pkl or .pt files.", "PyTorch files are ZIP archives; the pickle is the data.pkl inside.", "No warnings does not mean safe. Attackers can use less common modules."],
     },
   },
+  "md5-generator": {
+    example: { input: "hello", output: "5d41402abc4b2a76b9719d911017c592", note: { zh: "同一段文字在任何地方算出來的 MD5 都一樣，所以適合拿來核對檔案。", en: "The same text always gives the same MD5 anywhere, which is why it works for checking files." } },
+    pitfalls: {
+      zh: ["MD5 可以被刻意製造碰撞，不要拿來存密碼或驗證來源，請改用 SHA-256 以上。", "多一個空白或換行，MD5 就完全不同；從編輯器複製時特別容易多帶換行。", "核對檔案請用檔案模式，把檔案內容貼成文字會改變位元組。"],
+      en: ["MD5 collisions can be produced on purpose. Do not use it for passwords or authenticity; use SHA-256 or stronger.", "One extra space or newline changes the MD5 completely. Text copied from editors often carries a newline.", "Use file mode to check files. Pasting file contents as text changes the bytes."],
+    },
+  },
+  "sha256-generator": {
+    example: { input: "hello", output: "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824", note: { zh: "SHA-256 固定是 64 個 Hex 字元；長度不對通常是複製時少了字。", en: "SHA-256 is always 64 hex characters; a different length usually means a copy error." } },
+    pitfalls: {
+      zh: ["官方公布的雜湊要從 HTTPS 官網取得，和下載檔放在同一個被入侵的地方就沒有意義。", "大小寫不影響比對結果，A1B2 和 a1b2 是同一個值。", "雜湊只能確認檔案沒變，不能證明檔案本身安全。"],
+      en: ["Get the published hash from the official HTTPS site; a hash hosted next to a compromised download proves nothing.", "Case does not matter: A1B2 and a1b2 are the same value.", "A matching hash shows the file is unchanged, not that it is safe."],
+    },
+  },
+  "base32-codec": {
+    example: { input: "flag", output: "MZWGCZY=", note: { zh: "Base32 每 5 個位元組變成 8 個字元，不足時用 = 補齊。", en: "Base32 turns every 5 bytes into 8 characters and pads the rest with =." } },
+    pitfalls: {
+      zh: ["Base32 只有大寫 A–Z 和 2–7；出現 0、1、8、9 代表可能是別的編碼。", "TOTP 金鑰常省略 = 補位或加上空格，解碼前先整理。", "Base32hex 用的是 0–9 和 A–V，字元表不同，結果也會不同。"],
+      en: ["Base32 uses only A–Z and 2–7. A 0, 1, 8 or 9 suggests another encoding.", "TOTP secrets often drop = padding or add spaces. Clean them first.", "Base32hex uses 0–9 and A–V, a different alphabet with different results."],
+    },
+  },
+  "base58-codec": {
+    example: { input: "hello", output: "Cn8eVZg", note: { zh: "Base58 沒有固定的區塊長度，輸出長度會隨內容變化，也沒有 = 補位。", en: "Base58 has no fixed block size, so output length varies and there is no = padding." } },
+    pitfalls: {
+      zh: ["比特幣位址是 Base58Check，最後 4 個位元組是校驗碼，解出來會多一段。", "Flickr、Ripple 等服務使用不同的字元表，同一串字解出來會不一樣。", "開頭的 1 代表原始資料開頭的 0x00 位元組，不是數字 1。"],
+      en: ["Bitcoin addresses use Base58Check; the last four bytes are a checksum.", "Flickr, Ripple and others use different alphabets, so the same string decodes differently.", "Each leading 1 stands for a leading 0x00 byte, not the digit 1."],
+    },
+  },
+  "hex-codec": {
+    example: { input: "flag", output: "66 6c 61 67", note: { zh: "每個字元對應一個位元組；中文字會變成 3 個位元組，例如「資」是 e8 b3 87。", en: "Each ASCII character is one byte; a Chinese character such as 資 becomes three: e8 b3 87." } },
+    pitfalls: {
+      zh: ["Hex 長度一定是偶數；奇數長度代表少貼或多貼了一個字元。", "解出亂碼時，原始資料可能不是 UTF-8 文字，例如圖片或壓縮檔。", "\\x41 這類跳脫寫法請改用 Unicode／跳脫序列工具。"],
+      en: ["Hex length is always even. An odd length means a character was lost or added.", "Garbled output may mean the bytes are not UTF-8 text, such as an image or archive.", "For escapes like \\x41, use the Unicode escape tool."],
+    },
+  },
+  "binary-text-converter": {
+    example: { input: "Hi", output: "01001000 01101001", note: { zh: "H 是 72，二進位 01001000；前面的 0 不能省略。", en: "H is 72, or 01001000 in binary; the leading zero must stay." } },
+    pitfalls: {
+      zh: ["總位元數不是 8 的倍數時，最常見的原因是少了前導 0。", "題目若是 7 位元一組，代表使用 7-bit ASCII，要先補成 8 位元。", "只有兩種符號的密文（例如 A／B）也可能是 Bacon 密碼，不一定是二進位。"],
+      en: ["If the bit count is not a multiple of 8, a leading zero is usually missing.", "Groups of seven bits mean 7-bit ASCII; pad them to eight first.", "Ciphertext with two symbols such as A/B may be Bacon's cipher rather than binary."],
+    },
+  },
+  "html-entity-codec": {
+    example: { input: "<script>alert(1)</script>", output: "&lt;script&gt;alert(1)&lt;/script&gt;", note: { zh: "轉換後瀏覽器只會把它當文字顯示，不會執行腳本。", en: "After encoding, the browser shows it as text instead of running the script." } },
+    pitfalls: {
+      zh: ["HTML 實體只適用於 HTML 內文；放進 JavaScript 字串或 URL 參數需要不同的跳脫方式。", "重複編碼會出現 &amp;lt; 這類結果，解碼一次後仍有 & 時要再解一次。", "輸出到網頁時應由框架自動跳脫，手動編碼容易漏掉。"],
+      en: ["Entities only protect HTML text. JavaScript strings and URL parameters need different escaping.", "Double encoding produces &amp;lt;. If & remains after decoding, decode again.", "Let your framework escape output automatically; manual encoding is easy to miss."],
+    },
+  },
+  "rot13": {
+    example: { input: "synt{ebg13}", output: "flag{rot13}", note: { zh: "看到 synt、fynt 這類字開頭時，八成就是 ROT13 版本的 flag。", en: "A string starting with synt is almost always a ROT13 flag." } },
+    pitfalls: {
+      zh: ["ROT13 不是加密，任何人都能還原。", "數字不會跟著轉；數字也被位移時，可能是 ROT18 或 ROT47。", "轉完還是看不懂，代表位移量不是 13，請用 Caesar 暴力枚舉。"],
+      en: ["ROT13 is not encryption; anyone can reverse it.", "Digits stay the same. If digits are shifted too, try ROT18 or ROT47.", "If the result is still unreadable, the shift is not 13. Use the Caesar brute-forcer."],
+    },
+  },
+  "spf-record-analyzer": {
+    example: { input: "v=spf1 include:_spf.google.com ~all", output: { zh: "include：套用 Google 的 SPF（1 次 DNS 查詢）\n~all：其他來源標成 SoftFail", en: "include: apply Google's SPF (1 DNS lookup)\n~all: mark other sources SoftFail" }, note: { zh: "include 裡面的記錄也會計入 10 次上限，實際查詢次數通常比表面多。", en: "Records behind include count toward the limit of 10, so the real total is usually higher." } },
+    pitfalls: {
+      zh: ["一個網域只能有一筆 v=spf1 記錄，兩筆會讓收件端回傳 PermError。", "SPF 只檢查信封寄件者（Return-Path），使用者看到的 From 要靠 DMARC 保護。", "改用新的寄信服務時記得加進 SPF，否則正常信件也會被判失敗。"],
+      en: ["A domain may have only one v=spf1 record; two cause PermError.", "SPF checks the envelope sender (Return-Path). The visible From needs DMARC.", "Add new mail services to SPF, or legitimate mail will fail too."],
+    },
+  },
+  "dmarc-record-analyzer": {
+    example: { input: "v=DMARC1; p=none; rua=mailto:dmarc@example.com", output: { zh: "p=none：只收報告，不攔截偽冒郵件", en: "p=none: reports only, spoofed mail is not blocked" }, note: { zh: "p=none 適合導入初期觀察，確認合法來源都通過後，再升級到 quarantine 或 reject。", en: "p=none suits the observation phase. Once legitimate sources pass, move to quarantine or reject." } },
+    pitfalls: {
+      zh: ["DMARC 記錄要放在 _dmarc 子網域，不是網域本身。", "SPF 或 DKIM 通過還不夠，網域還要和 From 對齊，DMARC 才算通過。", "一開始就設 reject 可能擋掉電子報、客服系統等合法寄件來源。"],
+      en: ["The record lives at the _dmarc subdomain, not the domain itself.", "Passing SPF or DKIM is not enough; the domain must also align with From.", "Starting with reject can block legitimate senders such as newsletters or help desks."],
+    },
+  },
+  "json-formatter": {
+    example: { input: "{\"b\":1,\"a\":true}", output: "{\n  \"a\": true,\n  \"b\": 1\n}", note: { zh: "勾選排序欄位後，兩份 JSON 就能逐行比對。", en: "With key sorting on, two JSON documents can be compared line by line." } },
+    pitfalls: {
+      zh: ["JSON 不接受結尾多餘的逗號，也不接受單引號。", "超過 2^53 的整數會失去精度，ID 之類的大數字建議用字串表示。", "註解（// 或 /* */）不是合法 JSON，JSON5 或 JSONC 需要先移除註解。"],
+      en: ["JSON does not allow trailing commas or single quotes.", "Integers above 2^53 lose precision; store large IDs as strings.", "Comments (// or /* */) are not valid JSON; remove them from JSON5 or JSONC first."],
+    },
+  },
+  "regex-tester": {
+    example: { input: "\\b\\d{1,3}(?:\\.\\d{1,3}){3}\\b\nfrom 10.0.0.5 to 192.168.1.1", output: { zh: "符合 2 筆：10.0.0.5、192.168.1.1", en: "2 matches: 10.0.0.5, 192.168.1.1" }, note: { zh: "這個 Pattern 也會符合 999.1.1.1，需要精確驗證 IP 時要另外檢查範圍。", en: "This pattern also matches 999.1.1.1; check ranges separately when validating IPs." } },
+    pitfalls: {
+      zh: ["這裡使用 JavaScript 語法；Python、PCRE 的部分寫法（例如 (?P<name>)）不一樣。", "沒有 g 只會找第一筆；要找全部記得加上 g。", "(a+)+ 這類巢狀量詞容易造成 ReDoS，用在伺服器上可能被拿來癱瘓服務。"],
+      en: ["This uses JavaScript syntax; some Python or PCRE forms such as (?P<name>) differ.", "Without g only the first match is found.", "Nested quantifiers like (a+)+ invite ReDoS and can take down a server."],
+    },
+  },
+  "uuid-generator": {
+    example: { input: "017f22e2-79b0-7cc3-98c4-dc0c0c07398f", output: { zh: "v7（Unix 毫秒時間＋隨機）\n建立時間 2022-02-22T19:22:22.000Z", en: "v7 (Unix milliseconds plus random)\nCreated 2022-02-22T19:22:22.000Z" }, note: { zh: "這是 RFC 9562 的範例值；v7 的前 12 個 Hex 字元就是毫秒時間戳。", en: "This is the RFC 9562 example; the first 12 hex characters of a v7 UUID are a millisecond timestamp." } },
+    pitfalls: {
+      zh: ["UUID 不是密碼也不是存取權杖，不能拿來當作唯一的授權依據。", "v1 會洩漏產生時間與網卡 MAC 位址，對外公開時要注意。", "v7 能推算建立時間；不想讓別人知道建立時間時請改用 v4。"],
+      en: ["A UUID is not a secret or access token and must not be the only authorization check.", "v1 reveals its creation time and the network card's MAC address.", "v7 reveals its creation time; use v4 when that should stay private."],
+    },
+  },
   "countdown-timer": {
     pitfalls: {
       zh: ["電腦或手機進入休眠時計時提示可能延遲，請關閉自動鎖定。", "提示音預設關閉，需要聲音時先開啟並測試音量。", "投影前先進入全螢幕確認字體大小，教室後排也能看清楚。"],

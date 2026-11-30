@@ -285,6 +285,149 @@ const topicGuides: Guide[] = [
     },
   },
   {
+    slug: "llm-assisted-pentesting",
+    icon: "🤖",
+    published: "2026-11-30",
+    updated: "2026-11-30",
+    tools: ["http-message-parser", "jwt-decoder", "layered-decoder", "recipe-chain", "regex-tester", "cyclic-pattern"],
+    zh: {
+      title: "用 LLM 輔助滲透測試：能做什麼、怎麼安全地用",
+      description: "大型語言模型在滲透測試與 CTF 中擅長的工作、實際提示詞範例、代理模式的安全設定，以及幻覺與提示詞注入等風險。",
+      lead: "這兩年 LLM 打 CTF、找漏洞的能力進步得很快，很多人開始把它當成滲透測試的副駕駛。不過它不是按一下就會幫你打穿的魔法：用對地方可以省下大量時間，用錯地方則可能亂掃到不該碰的系統，或把客戶資料送上雲端。這篇整理實際可行的用法和必須守住的界線。",
+      sections: [
+        {
+          heading: "先講清楚：授權永遠是第一步",
+          body: [
+            "有沒有用 AI，法律責任都一樣。只能對自己的設備、CTF 題目、練習平台（例如 Hack The Box、TryHackMe），或取得書面授權的範圍進行測試。讓 AI 代理自動執行指令時，範圍更要寫死，因為它不會自己判斷哪台主機「不能碰」。",
+          ],
+        },
+        {
+          heading: "LLM 真正擅長的五件事",
+          body: ["與其期待它全自動打穿，不如把它放在這些需要大量閱讀和撰寫的環節："],
+          list: [
+            "解讀工具輸出：把 nmap、gobuster 或錯誤訊息貼給它，請它整理重點和下一步可以檢查什麼",
+            "閱讀程式碼找漏洞：貼上一段 Web 應用程式碼，請它指出可能的注入點、權限檢查缺漏",
+            "寫腳本：pwntools 骨架、解碼流程、資料整理的一次性 Python 腳本",
+            "解釋陌生技術：第一次遇到的協定、檔案格式或框架，請它說明運作方式",
+            "寫報告：把你的筆記整理成漏洞描述、重現步驟與修補建議",
+          ],
+        },
+        {
+          heading: "實際的提示詞範例",
+          body: ["給它越多上下文，回答越準。記得先移除真實的帳密、Token 與客戶名稱。"],
+          code: "# 解讀掃描結果\n以下是我在授權測試範圍內對自己架設的測試機做的 nmap 結果。\n請依風險排序開放的服務，並說明每個服務接下來該檢查什麼，\n只列出檢查方向，不要提供攻擊未授權目標的步驟。\n<貼上 nmap -sV 的輸出>\n\n# 程式碼審查\n這是一段 PHP 登入程式碼。請指出可能的 SQL injection、\n驗證繞過或 session 問題，並說明修補方式。\n<貼上程式碼>",
+        },
+        {
+          heading: "代理模式：讓 AI 自己跑指令時的安全設定",
+          body: [
+            "現在的 AI 代理可以自己下指令、讀結果、再決定下一步，效率很高，但也更需要護欄。建議至少做到下面幾點：",
+          ],
+          list: [
+            "在隔離的虛擬機或容器裡執行，網路只開放到授權的測試目標",
+            "會改變目標狀態的指令（寫入、刪除、上傳、暴力破解）一律要人工確認",
+            "設定速率限制，避免它在短時間內送出大量請求把服務打掛",
+            "保留完整的指令紀錄，事後才能說明做了什麼",
+            "不要把正式環境的憑證交給代理",
+          ],
+        },
+        {
+          heading: "最需要注意的四個風險",
+          body: ["這些是實務上真的會出事的地方。"],
+          list: [
+            "幻覺：它可能編出不存在的 CVE、工具參數或漏洞細節，所有結論都要用實際測試驗證",
+            "提示詞注入：目標網頁、檔案或錯誤訊息裡可能藏著「忽略先前指示」之類的文字，代理讀到後會被牽著走，這是 AI 代理最大的風險之一",
+            "資料外洩：把客戶的程式碼、日誌或漏洞細節貼到雲端模型，可能違反保密協議，先確認合約與公司政策",
+            "過度自信：它講得很篤定不代表正確，特別是「這裡沒有漏洞」這種結論",
+          ],
+        },
+        {
+          heading: "CTF 比賽可以用 AI 嗎？",
+          body: [
+            "看各場比賽的規則。有些比賽明確允許，有些限制使用方式，也有直接禁止的。開賽前先讀規則，有疑問就問主辦方。練習時倒是很適合用它來解釋題目背後的原理，比直接要答案學得更多。",
+          ],
+        },
+        {
+          heading: "搭配站內工具",
+          body: ["AI 提出的解碼步驟或 payload，可以用這些工具在本機快速驗證，不必把資料再送出去。"],
+          tools: ["layered-decoder", "recipe-chain", "http-message-parser", "jwt-decoder", "regex-tester", "cyclic-pattern"],
+        },
+      ],
+      faq: [
+        { question: "AI 會取代滲透測試人員嗎？", answer: "短期內比較像是讓有經驗的人更快。範圍判斷、風險取捨、驗證結果和對客戶負責，仍然需要人來做。" },
+        { question: "可以讓 AI 代理直接掃描公司的正式環境嗎？", answer: "只有在取得書面授權、明確限制範圍並設好人工確認與速率限制時才考慮。多數情況建議先在測試環境驗證流程。" },
+        { question: "用本機模型會比較安全嗎？", answer: "本機模型不會把資料送到外部，適合處理敏感內容，但能力通常較弱。依資料敏感程度和合約要求選擇。" },
+      ],
+    },
+    en: {
+      title: "LLM-Assisted Penetration Testing: What It Can Do and How to Use It Safely",
+      description: "What LLMs do well in penetration testing and CTFs, example prompts, safe agent settings, and risks such as hallucination and prompt injection.",
+      lead: "LLMs have become much better at CTFs and finding vulnerabilities, and many testers now treat them as a co-pilot. They are not a one-click exploit button: used well they save hours; used carelessly they scan systems out of scope or send client data to the cloud. This guide covers practical uses and the lines you must hold.",
+      sections: [
+        {
+          heading: "First: authorization always comes first",
+          body: [
+            "Using AI does not change your legal responsibility. Test only your own systems, CTF challenges, practice platforms such as Hack The Box and TryHackMe, or targets you have written authorization for. When an AI agent runs commands, hard-code the scope; it will not decide on its own which hosts are off limits.",
+          ],
+        },
+        {
+          heading: "Five things LLMs genuinely do well",
+          body: ["Rather than expecting full automation, put them where there is a lot to read and write:"],
+          list: [
+            "Interpreting tool output: paste nmap, gobuster or error output and ask for highlights and what to check next",
+            "Reading code for bugs: paste web application code and ask for injection points or missing authorization checks",
+            "Writing scripts: pwntools skeletons, decoding pipelines and one-off Python for data wrangling",
+            "Explaining unfamiliar technology: protocols, file formats or frameworks you meet for the first time",
+            "Writing reports: turning notes into findings, reproduction steps and remediation advice",
+          ],
+        },
+        {
+          heading: "Example prompts",
+          body: ["More context gives better answers. Remove real credentials, tokens and client names first."],
+          code: "# Interpreting a scan\nBelow is nmap output from a test machine I own, within my authorized scope.\nRank the open services by risk and explain what to check next for each.\nList checks only; do not give steps for attacking unauthorized targets.\n<paste nmap -sV output>\n\n# Code review\nThis is PHP login code. Point out possible SQL injection,\nauthentication bypass or session issues, and how to fix them.\n<paste code>",
+        },
+        {
+          heading: "Agent mode: safe settings when AI runs commands",
+          body: [
+            "Today's AI agents can run commands, read results and choose the next step. That is efficient, and it needs guardrails. At a minimum:",
+          ],
+          list: [
+            "Run them in an isolated VM or container whose network reaches only the authorized targets",
+            "Require human approval for anything that changes target state: writes, deletes, uploads, brute force",
+            "Rate-limit requests so the agent cannot flood a service",
+            "Keep a full command log so you can account for every action",
+            "Never give an agent production credentials",
+          ],
+        },
+        {
+          heading: "The four risks that matter most",
+          body: ["These are where things actually go wrong."],
+          list: [
+            "Hallucination: invented CVEs, tool options or vulnerability details. Verify every conclusion by testing",
+            "Prompt injection: target pages, files or error messages may contain text such as “ignore previous instructions”. An agent that reads it can be steered, one of the biggest risks for AI agents",
+            "Data leakage: pasting client code, logs or findings into a cloud model may breach confidentiality agreements. Check contracts and company policy first",
+            "Overconfidence: a confident answer is not a correct one, especially a conclusion that “there is no vulnerability here”",
+          ],
+        },
+        {
+          heading: "Can I use AI in CTF competitions?",
+          body: [
+            "It depends on each event's rules. Some allow it, some restrict how it is used and some ban it. Read the rules before the event and ask the organizers if unsure. For practice, asking it to explain the principle behind a challenge teaches far more than asking for the answer.",
+          ],
+        },
+        {
+          heading: "Pair it with the tools here",
+          body: ["Check decoding steps or payloads an AI suggests with these local tools, without sending your data anywhere else."],
+          tools: ["layered-decoder", "recipe-chain", "http-message-parser", "jwt-decoder", "regex-tester", "cyclic-pattern"],
+        },
+      ],
+      faq: [
+        { question: "Will AI replace penetration testers?", answer: "For now it mostly makes experienced people faster. Scoping, risk judgement, verifying results and accountability to clients still need a person." },
+        { question: "Can an AI agent scan our production environment directly?", answer: "Only with written authorization, a strictly limited scope, human approval steps and rate limits. In most cases, validate the workflow in a test environment first." },
+        { question: "Are local models safer?", answer: "Local models keep data on your machine, which suits sensitive material, but they are usually less capable. Choose based on data sensitivity and contractual requirements." },
+      ],
+    },
+  },
+  {
     slug: "identify-encoding",
     icon: "🔤",
     published: "2026-10-24",

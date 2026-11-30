@@ -1,5 +1,6 @@
 "use client";
 
+import { JsonTool, MailRecordTool, RegexTool, SingleHashTool, TextCodecTool, UuidTool } from "@/components/dev-tools";
 import { CountdownTool, StopwatchTool, RandomPickerTool, DiceTool } from "@/components/daily-tools";
 import { useLocale, useT } from "@/components/locale";
 import { useMemo, useState } from "react";
@@ -593,6 +594,19 @@ export function ToolWorkbench({ slug }: { slug: string }) {
     case "stopwatch": return <StopwatchTool />;
     case "random-picker": return <RandomPickerTool />;
     case "dice-roller": return <DiceTool />;
+    case "md5-generator": return <SingleHashTool algorithm="md5" />;
+    case "sha256-generator": return <SingleHashTool algorithm="sha256" />;
+    case "base32-codec": return <TextCodecTool mode="base32" />;
+    case "base58-codec": return <TextCodecTool mode="base58" />;
+    case "hex-codec": return <TextCodecTool mode="hex" />;
+    case "binary-text-converter": return <TextCodecTool mode="binary" />;
+    case "html-entity-codec": return <TextCodecTool mode="html" />;
+    case "rot13": return <TextCodecTool mode="rot13" />;
+    case "spf-record-analyzer": return <MailRecordTool kind="spf" />;
+    case "dmarc-record-analyzer": return <MailRecordTool kind="dmarc" />;
+    case "json-formatter": return <JsonTool />;
+    case "regex-tester": return <RegexTool />;
+    case "uuid-generator": return <UuidTool />;
     default: return null;
   }
 }
