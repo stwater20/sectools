@@ -1,11 +1,12 @@
 // Long-form guides that answer common search questions and point to the matching tools.
 // Inline `code` in body text is rendered as <code>. Tool slugs in `tools` become linked cards.
 
+import { cheatsheetGuides } from "./guides-cheatsheets.ts";
 import { ctfToolGuides } from "./guides-ctf-tools.ts";
 
-export type GuideSection = { heading: string; body: string[]; list?: string[]; /** Shell or code shown as a copyable block. */ code?: string; tools?: string[] };
+export type GuideSection = { heading: string; body: string[]; list?: string[]; /** Shell or code shown as a copyable block. */ code?: string; /** Reference table; cells may use `inline code`. */ table?: { head: string[]; rows: string[][] }; tools?: string[] };
 export type GuideCopy = { title: string; description: string; lead: string; sections: GuideSection[]; faq: Array<{ question: string; answer: string }> };
-export type Guide = { slug: string; /** Guides in a series are grouped on the index. */ series?: "ctf-tools"; icon: string; published: string; updated: string; tools: string[]; zh: GuideCopy; en: GuideCopy };
+export type Guide = { slug: string; /** Guides in a series are grouped on the index. */ series?: "ctf-tools" | "cheatsheets"; icon: string; published: string; updated: string; tools: string[]; zh: GuideCopy; en: GuideCopy };
 
 const topicGuides: Guide[] = [
   {
@@ -1061,7 +1062,7 @@ const topicGuides: Guide[] = [
   },
 ];
 
-export const guides: Guide[] = [...topicGuides, ...ctfToolGuides];
+export const guides: Guide[] = [...topicGuides, ...ctfToolGuides, ...cheatsheetGuides];
 
 export function findGuide(slug: string) {
   return guides.find((guide) => guide.slug === slug);

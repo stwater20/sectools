@@ -65,6 +65,7 @@ export function GuidesIndexPage({ locale }: { locale: Locale }) {
         {[
           { key: "topics", title: strings.guideSeriesTopics, lead: "", items: guides.filter((guide) => !guide.series) },
           { key: "ctf-tools", title: strings.guideSeriesCtfTools, lead: strings.guideSeriesCtfToolsLead, items: guides.filter((guide) => guide.series === "ctf-tools") },
+          { key: "cheatsheets", title: strings.guideSeriesCheatsheets, lead: strings.guideSeriesCheatsheetsLead, items: guides.filter((guide) => guide.series === "cheatsheets") },
         ].map((group) => (
           <section key={group.key} id={group.key} className="container category-tools guide-group" aria-labelledby={`${group.key}-title`}>
             <div className="section-heading"><div><h2 id={`${group.key}-title`}>{group.title}</h2>{group.lead && <p>{group.lead}</p>}</div><span className="guide-group__count">{group.items.length}</span></div>
@@ -160,6 +161,14 @@ export function GuidePage({ slug, locale }: { slug: string; locale: Locale }) {
               <section key={section.heading} id={sectionId(index)} aria-labelledby={`${sectionId(index)}-title`}>
                 <h2 id={`${sectionId(index)}-title`}>{section.heading}</h2>
                 {section.body.map((paragraph) => <p key={paragraph}>{rich(paragraph)}</p>)}
+                {section.table && (
+                  <div className="guide-table" role="region" aria-label={section.heading} tabIndex={0}>
+                    <table>
+                      <thead><tr>{section.table.head.map((cell) => <th key={cell} scope="col">{cell}</th>)}</tr></thead>
+                      <tbody>{section.table.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, cellIndex) => (cellIndex === 0 ? <th key={cellIndex} scope="row">{rich(cell)}</th> : <td key={cellIndex} data-label={section.table!.head[cellIndex]}><span>{cell ? rich(cell) : "—"}</span></td>))}</tr>)}</tbody>
+                    </table>
+                  </div>
+                )}
                 {section.code && <CodeBlock code={section.code} copyLabel={strings.guideCopy} copiedLabel={strings.guideCopied} />}
                 {section.list && <ul>{section.list.map((item) => <li key={item}>{rich(item)}</li>)}</ul>}
                 {section.tools && (

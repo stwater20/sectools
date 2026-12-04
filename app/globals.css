@@ -964,6 +964,29 @@ kbd { display: inline-block; min-width: 20px; border: 1px solid var(--line-dark)
 .offline-article > section { padding-bottom: 32px; margin-bottom: 32px; border-bottom: 1px solid var(--line); }
 .offline-article > section:last-child { border-bottom: 0; }
 .offline-article .guide-code code { padding: 0; border: 0; background: none; font: inherit; color: inherit; overflow-wrap: normal; }
+/* Encodings must show every character as typed: no ligatures turning == or <~ into arrows. */
+/* !important because many rules use the `font` shorthand, which resets ligature settings. */
+code, pre, kbd, samp, textarea, input { font-variant-ligatures: none !important; font-feature-settings: "liga" 0, "calt" 0 !important; }
+.guide-table { margin: 4px 0 20px; overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--white); }
+.guide-table:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.guide-table table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 14px; line-height: 1.65; }
+.guide-table th, .guide-table td { padding: 11px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; color: var(--ink-2); }
+.guide-table thead th { position: sticky; top: 0; background: var(--surface-2); color: var(--subtle); font: 700 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.guide-table tbody th { color: var(--ink); font-weight: 650; white-space: nowrap; }
+.guide-table tbody tr:last-child > * { border-bottom: 0; }
+.guide-table tbody tr:hover > * { background: var(--surface-2); }
+.guide-article .guide-table code { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .guide-table { overflow: visible; border: 0; background: none; }
+  .guide-table table { min-width: 0; }
+  .guide-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .guide-table tbody tr { display: block; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); overflow: hidden; }
+  .guide-table tbody th { display: block; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--surface-2); white-space: normal; }
+  .guide-table tbody td { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px; padding: 8px 14px; border-bottom: 1px dashed var(--line); }
+  .guide-table tbody td::before { content: attr(data-label); color: var(--subtle); font: 700 11px/1.7 var(--mono); }
+  .guide-table tbody tr:last-child > * { border-bottom: 1px dashed var(--line); }
+  .guide-table tbody tr > :last-child { border-bottom: 0; }
+}
 .guide-code { position: relative; margin: 4px 0 18px; border-radius: 14px; background: var(--code-bg); }
 .guide-code pre { margin: 0; padding: 20px 22px; overflow-x: auto; color: var(--code-ink); font: 13.5px/1.85 var(--mono); tab-size: 4; }
 .guide-article .guide-code code { padding: 0; border: 0; background: none; font: inherit; color: inherit; overflow-wrap: normal; }
