@@ -532,6 +532,20 @@ export const toolDocs: Record<string, ToolDoc> = {
       en: ["A UUID is not a secret or access token and must not be the only authorization check.", "v1 reveals its creation time and the network card's MAC address.", "v7 reveals its creation time; use v4 when that should stay private."],
     },
   },
+  "bitcoin-address-validator": {
+    example: { input: "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa", output: { zh: "有效 · P2PKH · 主網 · Base58Check\nHASH160：62e907b15cbf27d5425399ebf6f0fb50ebb88f18", en: "Valid · P2PKH · Mainnet · Base58Check\nHASH160: 62e907b15cbf27d5425399ebf6f0fb50ebb88f18" }, note: { zh: "這是比特幣創世區塊的收款地址。把最後一個字母 a 改成 b，校驗碼就會對不上。", en: "This is the genesis block's payout address. Change the final a to b and the checksum fails." } },
+    pitfalls: {
+      zh: ["地址有效只代表格式正確，不代表是對的收款人；剪貼簿惡意程式會把你複製的地址換成攻擊者的。", "「地址投毒」詐騙會用開頭結尾都很像的地址轉小額給你，複製歷史紀錄時要逐字核對。", "比特幣轉錯就拿不回來；第一次轉帳先小額測試。"],
+      en: ["A valid address only means a correct format, not the right recipient. Clipboard malware swaps copied addresses for the attacker's.", "Address poisoning sends you dust from a look-alike address; check every character before copying from your history.", "Bitcoin transfers cannot be reversed. Send a small test amount first."],
+    },
+  },
+  "bitcoin-hash-calculator": {
+    example: { input: "hello", output: "SHA-256  2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824\nSHA-256d 9595c9df90075148eb06860365df33584b75bff782a510c6cd4883a419833d50", note: { zh: "雙重 SHA-256 就是把第一次的「位元組」結果再算一次，不是對 Hex 字串再算。", en: "Double SHA-256 hashes the raw bytes of the first digest again, not its hex string." } },
+    pitfalls: {
+      zh: ["區塊瀏覽器顯示的交易 ID 與區塊雜湊是位元組反轉後的結果，和直接計算的順序相反。", "公鑰、交易資料要用 Hex 模式輸入；當成文字會算出完全不同的結果。", "雜湊不能還原出原始資料，也不能從地址推回私鑰。"],
+      en: ["Block explorers show transaction IDs and block hashes byte-reversed compared with the raw digest.", "Enter public keys and transaction data in hex mode; hashing them as text gives different results.", "A hash cannot be reversed, and an address does not reveal its private key."],
+    },
+  },
   "countdown-timer": {
     pitfalls: {
       zh: ["電腦或手機進入休眠時計時提示可能延遲，請關閉自動鎖定。", "提示音預設關閉，需要聲音時先開啟並測試音量。", "投影前先進入全螢幕確認字體大小，教室後排也能看清楚。"],

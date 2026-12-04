@@ -2,6 +2,17 @@
 // Tool components call t("中文") and library messages are translated where they are displayed.
 
 export const enDictionary: Record<string, string> = {
+  "只需要地址，絕對不要輸入助記詞或私鑰": "Only the address is needed. Never enter a seed phrase or private key",
+  "任何要求你在網頁輸入助記詞（12 或 24 個英文單字）的網站或客服，都是詐騙。": "Any site or support agent asking you to type your seed phrase (12 or 24 English words) into a web page is a scam.",
+  "比特幣地址（一行一個）": "Bitcoin addresses (one per line)",
+  "驗證地址": "Validate addresses",
+  "無效地址": "Invalid address",
+  "一次 SHA-256": "A single SHA-256",
+  "連續兩次 SHA-256：區塊、交易 ID 與 Base58Check 校驗碼使用": "SHA-256 applied twice: used for blocks, transaction IDs and Base58Check checksums",
+  "160 位元雜湊": "A 160-bit hash",
+  "RIPEMD-160(SHA-256(x))：公鑰轉成地址時使用": "RIPEMD-160(SHA-256(x)): used to turn a public key into an address",
+  "輸入為 Hex（例如公鑰或交易資料）": "Input is hex (such as a public key or transaction data)",
+  "複製全部結果": "Copy all results",
   "2 個空白": "2 spaces",
   "4 個空白": "4 spaces",
   "DMARC 記錄": "DMARC record",

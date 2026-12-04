@@ -147,6 +147,8 @@ const specs = {
   "json-formatter": async (p) => { await ta(p).fill('{"b":1,"a":true}'); await click(p, "格式化"); await has(p, '"b": 1'); await ta(p).fill("[1,]"); await click(p, "格式化"); await has(p, "JSON"); },
   "regex-tester": async (p) => { await has(p, "flag{regex_works}"); await inp(p).fill("(a+)+$"); await ta(p).fill(`${"a".repeat(40)}!`); await has(p, "ReDoS"); },
   "uuid-generator": async (p) => { await click(p, "產生 UUID"); await inp(p, 1).fill("017f22e2-79b0-7cc3-98c4-dc0c0c07398f"); await has(p, "2022-02-22T19:22:22.000Z"); },
+  "bitcoin-address-validator": async (p) => { await ta(p).fill("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa\nbc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t5"); await click(p, "驗證地址"); await has(p, "62e907b15cbf27d5425399ebf6f0fb50ebb88f18"); await has(p, "無效地址"); },
+  "bitcoin-hash-calculator": async (p) => { await ta(p).fill("hello"); await has(p, "9595c9df90075148eb06860365df33584b75bff782a510c6cd4883a419833d50"); },
   "base64-codec": async (p) => { await ta(p).fill("你好 SecTools"); await click(p, "編碼"); await has(p, "5L2g5aW9IFNlY1Rvb2xz"); await ta(p).fill("5L2g5aW9"); await click(p, "解碼"); await has(p, "你好"); },
   "url-codec": async (p) => { await ta(p).fill("a b&c=中"); await click(p, "編碼"); await has(p, "a%20b%26c%3D%E4%B8%AD"); },
   "hash-generator": async (p) => { await ta(p).fill("abc"); await click(p, "計算雜湊"); await has(p, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"); },

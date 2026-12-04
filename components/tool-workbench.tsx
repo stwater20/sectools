@@ -69,6 +69,8 @@ const RegexTool = dynamic(() => import("@/components/dev-tools").then((module) =
 const SingleHashTool = dynamic(() => import("@/components/dev-tools").then((module) => module.SingleHashTool));
 const TextCodecTool = dynamic(() => import("@/components/dev-tools").then((module) => module.TextCodecTool));
 const UuidTool = dynamic(() => import("@/components/dev-tools").then((module) => module.UuidTool));
+const BitcoinAddressTool = dynamic(() => import("@/components/crypto-tools").then((module) => module.BitcoinAddressTool));
+const BitcoinHashTool = dynamic(() => import("@/components/crypto-tools").then((module) => module.BitcoinHashTool));
 const CountdownTool = dynamic(() => import("@/components/daily-tools").then((module) => module.CountdownTool));
 const StopwatchTool = dynamic(() => import("@/components/daily-tools").then((module) => module.StopwatchTool));
 const RandomPickerTool = dynamic(() => import("@/components/daily-tools").then((module) => module.RandomPickerTool));
@@ -636,6 +638,8 @@ export function ToolWorkbench({ slug }: { slug: string }) {
     case "json-formatter": return <JsonTool />;
     case "regex-tester": return <RegexTool />;
     case "uuid-generator": return <UuidTool />;
+    case "bitcoin-address-validator": return <BitcoinAddressTool />;
+    case "bitcoin-hash-calculator": return <BitcoinHashTool />;
     default: return null;
   }
 }
