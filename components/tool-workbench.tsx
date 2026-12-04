@@ -1,14 +1,8 @@
 "use client";
 
-import { JsonTool, MailRecordTool, RegexTool, SingleHashTool, TextCodecTool, UuidTool } from "@/components/dev-tools";
-import { CountdownTool, StopwatchTool, RandomPickerTool, DiceTool } from "@/components/daily-tools";
 import { useLocale, useT } from "@/components/locale";
 import { useMemo, useState } from "react";
 import { CopyButton, ErrorNotice, FileDropField, TextArea } from "@/components/tool-ui";
-import { AudioSpectrogramTool, ExifViewerTool, PngRepairTool } from "@/components/forensics-tools";
-import { PhpSerializeTool, PickleTool, RecipeTool } from "@/components/serialization-tools";
-import { CompressionTool, CyclicPatternTool, SymmetricCipherTool, ZipInspectorTool } from "@/components/pro-tools";
-import { BaseFamilyTool, BrainfuckTool, ClassicCipherTool, FrequencyTool, HiddenDataTool, JwtForgerTool, LsbStegoTool, MorseTool, QrDecoderTool, RsaSolverTool, VigenereTool } from "@/components/ctf-tools";
 import {
   analyzeEmailHeaders,
   analyzeCspPolicy,
@@ -65,6 +59,41 @@ import {
   type OtpAlgorithm,
   type TimestampFormat,
 } from "@/lib/tool-utils";
+import dynamic from "next/dynamic";
+
+// Each tool family loads as its own chunk, so a tool page only downloads the code it needs.
+// Components still render on the server, so the static HTML keeps the full workbench.
+const JsonTool = dynamic(() => import("@/components/dev-tools").then((module) => module.JsonTool));
+const MailRecordTool = dynamic(() => import("@/components/dev-tools").then((module) => module.MailRecordTool));
+const RegexTool = dynamic(() => import("@/components/dev-tools").then((module) => module.RegexTool));
+const SingleHashTool = dynamic(() => import("@/components/dev-tools").then((module) => module.SingleHashTool));
+const TextCodecTool = dynamic(() => import("@/components/dev-tools").then((module) => module.TextCodecTool));
+const UuidTool = dynamic(() => import("@/components/dev-tools").then((module) => module.UuidTool));
+const CountdownTool = dynamic(() => import("@/components/daily-tools").then((module) => module.CountdownTool));
+const StopwatchTool = dynamic(() => import("@/components/daily-tools").then((module) => module.StopwatchTool));
+const RandomPickerTool = dynamic(() => import("@/components/daily-tools").then((module) => module.RandomPickerTool));
+const DiceTool = dynamic(() => import("@/components/daily-tools").then((module) => module.DiceTool));
+const AudioSpectrogramTool = dynamic(() => import("@/components/forensics-tools").then((module) => module.AudioSpectrogramTool));
+const ExifViewerTool = dynamic(() => import("@/components/forensics-tools").then((module) => module.ExifViewerTool));
+const PngRepairTool = dynamic(() => import("@/components/forensics-tools").then((module) => module.PngRepairTool));
+const PhpSerializeTool = dynamic(() => import("@/components/serialization-tools").then((module) => module.PhpSerializeTool));
+const PickleTool = dynamic(() => import("@/components/serialization-tools").then((module) => module.PickleTool));
+const RecipeTool = dynamic(() => import("@/components/serialization-tools").then((module) => module.RecipeTool));
+const CompressionTool = dynamic(() => import("@/components/pro-tools").then((module) => module.CompressionTool));
+const CyclicPatternTool = dynamic(() => import("@/components/pro-tools").then((module) => module.CyclicPatternTool));
+const SymmetricCipherTool = dynamic(() => import("@/components/pro-tools").then((module) => module.SymmetricCipherTool));
+const ZipInspectorTool = dynamic(() => import("@/components/pro-tools").then((module) => module.ZipInspectorTool));
+const BaseFamilyTool = dynamic(() => import("@/components/ctf-tools").then((module) => module.BaseFamilyTool));
+const BrainfuckTool = dynamic(() => import("@/components/ctf-tools").then((module) => module.BrainfuckTool));
+const ClassicCipherTool = dynamic(() => import("@/components/ctf-tools").then((module) => module.ClassicCipherTool));
+const FrequencyTool = dynamic(() => import("@/components/ctf-tools").then((module) => module.FrequencyTool));
+const HiddenDataTool = dynamic(() => import("@/components/ctf-tools").then((module) => module.HiddenDataTool));
+const JwtForgerTool = dynamic(() => import("@/components/ctf-tools").then((module) => module.JwtForgerTool));
+const LsbStegoTool = dynamic(() => import("@/components/ctf-tools").then((module) => module.LsbStegoTool));
+const MorseTool = dynamic(() => import("@/components/ctf-tools").then((module) => module.MorseTool));
+const QrDecoderTool = dynamic(() => import("@/components/ctf-tools").then((module) => module.QrDecoderTool));
+const RsaSolverTool = dynamic(() => import("@/components/ctf-tools").then((module) => module.RsaSolverTool));
+const VigenereTool = dynamic(() => import("@/components/ctf-tools").then((module) => module.VigenereTool));
 
 function HttpParameterList({ title, values }: { title: string; values: Array<{ name: string; value: string }> }) {
   if (!values.length) return null;
