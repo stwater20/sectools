@@ -89,7 +89,7 @@ export function SiteFooter({ locale = "zh" }: { locale?: Locale }) {
           <Link className="site-footer__about" href={localePath(locale, "/guides/")}>{strings.guideAll}</Link>
           <Link className="site-footer__about" href={localePath(locale, "/learn/")}>{locale === "zh" ? "CTF 學習路徑" : "CTF learning path"}</Link>
           <Link className="site-footer__about" href={localePath(locale, "/offline/")}>{locale === "zh" ? "離線版下載" : "Offline edition"}</Link>
-          <a className="st-coffee" href="https://sectools.tw/support" target="_blank" rel="noopener noreferrer">
+          <a className="st-coffee" href={locale === "en" ? "https://sectools.tw/en/support" : "https://sectools.tw/support"} target="_blank" rel="noopener noreferrer">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 9h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M6 5V3m4 2V2m4 3V3"/></svg>
             <span>{locale === "zh" ? "小額贊助" : "Donate"}</span>
           </a>
