@@ -158,8 +158,8 @@ export function ExifViewerTool() { const t = useT();
             <div className="check-item check-item--fail"><i>!</i><div>
               <strong>{t("GPS 座標")}：{meta.gps.latitude}, {meta.gps.longitude}</strong>
               <p>{t("照片會洩漏拍攝地點。分享前請移除中繼資料。")}{" "}
-                <a href={`https://www.openstreetmap.org/?mlat=${meta.gps.latitude}&mlon=${meta.gps.longitude}#map=17/${meta.gps.latitude}/${meta.gps.longitude}`} target="_blank" rel="noopener noreferrer">OpenStreetMap ↗</a>{" · "}
-                <a href={`https://www.google.com/maps?q=${meta.gps.latitude},${meta.gps.longitude}`} target="_blank" rel="noopener noreferrer">Google Maps ↗</a>
+                <a href={`https://www.openstreetmap.org/?mlat=${meta.gps.latitude}&mlon=${meta.gps.longitude}#map=17/${meta.gps.latitude}/${meta.gps.longitude}`} target="_blank" rel="noopener noreferrer">OpenStreetMap</a>{" · "}
+                <a href={`https://www.google.com/maps?q=${meta.gps.latitude},${meta.gps.longitude}`} target="_blank" rel="noopener noreferrer">Google Maps</a>
               </p>
             </div></div>
           )}

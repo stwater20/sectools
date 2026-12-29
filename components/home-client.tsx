@@ -161,7 +161,7 @@ export function HomeClient({ tools, categories, locale, children }: { tools: Too
           <nav className="home-quick-links" aria-label={locale === "en" ? "Shortcuts" : "常用捷徑"}>
             <Link href={localePath(locale, "/recipe-chain/")}>{locale === "en" ? "Recipe workspace" : "配方工作區"}</Link>
             <Link href={localePath(locale, "/offline/")}>{locale === "en" ? "Offline edition" : "離線版"}</Link>
-            <Link href={localePath(locale, "/ai/")}>AI Skill ↗</Link>
+            <Link href={localePath(locale, "/ai/")}>AI Skill</Link>
           </nav>
         </div>
         <div className="home-inputs">

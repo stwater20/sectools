@@ -33,7 +33,7 @@ export function ToolActions({ slug, name, strings }: { slug: string; name: strin
         <span aria-hidden="true">{favorite ? "★" : "☆"}</span>{favorite ? strings.favorited : strings.favorite}
       </button>
       <button type="button" className="tool-action" onClick={share}>
-        <span aria-hidden="true">↗</span>{shared ? strings.copied : strings.share}
+        {shared ? strings.copied : strings.share}
       </button>
     </div>
   );

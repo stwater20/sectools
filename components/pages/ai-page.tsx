@@ -86,7 +86,7 @@ export function AiPage({ locale }: { locale: Locale }) {
             <section><h2>{t.use}</h2><p>{t.privacy} <Link href={localePath(locale, "/about/")}>{t.about} →</Link></p>
               <h3>{t.example}</h3><CodeBlock code={t.question} {...labels} /></section>
             <section><h2>{t.index}</h2><p>{toolCatalog.length} {t.catalog}</p>
-              <a className="text-link" href={base + "/llms.txt"}>llms.txt ↗</a></section>
+              <a className="text-link" href={base + "/llms.txt"}>llms.txt</a></section>
           </article>
         </div>
       </main>

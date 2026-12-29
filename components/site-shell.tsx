@@ -80,7 +80,7 @@ export function SiteFooter({ locale = "zh" }: { locale?: Locale }) {
             <p>{locale === "zh" ? "資安事件、實作筆記，還有網頁小遊戲。" : "Security stories, practical guides and browser games."}</p>
             <small>{locale === "zh" ? "工具用完了，也來主站逛逛。" : "Visit the main site. Articles are in Traditional Chinese."}</small>
           </div>
-          <a className="main-site-promo__link" href="https://sectools.tw/tools?utm_source=tools.sectools.tw&utm_medium=referral&utm_campaign=footer_promo" target="_blank" rel="noopener noreferrer">{locale === "zh" ? "前往主站" : "Visit SecTools.tw"}<span aria-hidden="true">↗</span><span className="sr-only">{locale === "zh" ? "（另開新分頁）" : " (opens in a new tab)"}</span></a>
+          <a className="main-site-promo__link" href="https://sectools.tw/tools?utm_source=tools.sectools.tw&utm_medium=referral&utm_campaign=footer_promo" target="_blank" rel="noopener noreferrer">{locale === "zh" ? "前往主站" : "Visit SecTools.tw"}<span className="sr-only">{locale === "zh" ? "（另開新分頁）" : " (opens in a new tab)"}</span></a>
         </aside>
         <div className="site-footer__intro">
           <Brand locale={locale} />
