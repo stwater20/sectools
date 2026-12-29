@@ -1,0 +1,21 @@
+.checks { display: grid; gap: 18px; line-height: 1.55; overflow-wrap: anywhere; }
+.checks p { margin: 0; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.prefix { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 14px; }
+.prefix input { border-radius: 10px; padding: 10px; width: 130px; font: 16px var(--mono); background: var(--white); color: var(--ink); border: 1px solid var(--line-dark); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.pair section { display: grid; min-width: 0; gap: 10px; align-content: end; }
+.checks .note, .summary summary, .ranges p { color: var(--muted); font-size: 14px; }
+.summary { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+.summary a { font-size: 14px; color: var(--orange-strong); font-weight: 600; }
+.summary summary { cursor: pointer; }
+.summary pre, .ranges { max-height: 320px; overflow: auto; padding: 14px 18px; background: var(--surface-2); border-radius: 14px; }
+.summary pre { font-size: 13px; white-space: pre-wrap; }
+.ranges p { padding: 6px 0 12px; }
+.entry { display: grid; grid-template-columns: 1fr 2fr 2fr; gap: 14px; padding-block: 10px; border-top: 1px solid var(--line); font-size: 14px; }
+.entry code:first-child { font-weight: 700; color: var(--orange-strong); }
+@media (max-width: 680px) {
+  .pair, .entry { grid-template-columns: minmax(0, 1fr); }
+  .entry { gap: 4px; }
+  .checks, .summary { grid-template-columns: minmax(0, 1fr); }
+}

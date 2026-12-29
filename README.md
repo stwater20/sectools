@@ -2,19 +2,25 @@
 
 **🌐 [tools.sectools.tw](https://tools.sectools.tw/)（繁體中文） · [tools.sectools.tw/en](https://tools.sectools.tw/en/)（English）**
 
-65 個免費瀏覽器工具，涵蓋資安分析、CTF 解題與課堂日常用途。提供繁體中文與英文介面，免註冊，工具輸入在本機處理。
+82 個免費瀏覽器工具，涵蓋資安分析、CTF 解題與課堂日常用途。提供繁體中文與英文介面，免註冊，工具輸入在本機處理。
 
-> **English:** 65 free browser tools for security analysis, CTF challenges and everyday use, including fullscreen exam timers, a stopwatch, random draws, team generation and dice. Available in Traditional Chinese and English. No account or uploads.
+> **English:** 82 free browser tools for security analysis, CTF challenges and everyday use, including fullscreen exam timers, a stopwatch, random draws, team generation and dice. Available in Traditional Chinese and English. No account or uploads.
 
 快速入口：[日常工具](https://tools.sectools.tw/categories/everyday/) · [考試倒計時](https://tools.sectools.tw/countdown-timer/) · [CTF 學習路徑](https://tools.sectools.tw/learn/) · [操作教學](https://tools.sectools.tw/guides/)
 
 [English documentation](README.en.md)
 
+## CTF 與 AI 協作
+
+[Flag 格式檢查](https://tools.sectools.tw/flag-checker/)與[二進位檔案比對](https://tools.sectools.tw/file-diff/)提供可預覽的 JSON 摘要，只列出位置、大小及問題類型。遵守比賽規則，敏感內容請使用離線版本。
+
+[AI 使用說明](https://tools.sectools.tw/ai/)提供可下載的 Agent Skill。瀏覽器和 Node.js 22 以上的 CLI 共用 \`public/skills/sectools-check/scripts/checks.mjs\`。靜態目錄 [tools.json](https://tools.sectools.tw/tools.json) 由網站工具清單產生，只有標記 \`localCheck\` 的項目支援這個 Skill。修改 Skill 後執行 \`(cd public/skills && zip -0 -X sectools-check.zip sectools-check/SKILL.md sectools-check/scripts/*.mjs)\`，再執行測試。
+
 ## 配方工作區
 
 [中文工作區](https://tools.sectools.tw/recipe-chain/) · [English workspace](https://tools.sectools.tw/en/recipe-chain/) · [8 份配方教學](https://tools.sectools.tw/recipes/) · [與 CyberChef 的比較](https://tools.sectools.tw/cyberchef-alternative/)
 
-- 65 種可串接操作：編解碼、雜湊、HMAC、加解密、解壓縮、文字整理、JSON／JWT、IOC 與二進位處理。操作數與全站 65 個獨立工具是不同計數。
+- 65 種可串接操作：編解碼、雜湊、HMAC、加解密、解壓縮、文字整理、JSON／JWT、IOC 與二進位處理。操作數與全站 82 個獨立工具是不同計數。
 - 自動或手動執行、逐步執行、操作前斷點、停用步驟、拖曳與上下按鈕排序、各步結果檢視。運算在可終止的 Web Worker 中執行，15 秒逾時停止。
 - UTF-8／Hex／Base64 與原始檔案輸入，完整 bytes 下載；輸入上限 10 MiB、100 步、單步輸出 20 MiB、保留結果總量 64 MiB，畫面預覽前 64 KiB。裝置效能仍會影響處理速度。
 - 按下儲存才寫入本機配方（最多 50 份），保存名稱、操作與參數，不存輸入。參數可能含金鑰，分享連結與 JSON 前請先檢查。支援自有 JSON 匯入／匯出及部分 CyberChef JSON 操作；不支援的操作或參數會拒絕整份匯入。
@@ -159,7 +165,7 @@ Cloudflare 端也應關閉 Zaraz 與 Web Analytics 自動注入，避免加入�
 
 Logo 採用橘色與深藍組成的 S，頁首、favicon、手機圖示和分享圖片共用 `lib/brand.ts`。工具 Logo 連回目前語言的工具首頁；頁尾另有導向 [SecTools.tw](https://sectools.tw/) 的主站推廣區，介紹資安文章、實作筆記與網頁遊戲。連結帶固定 UTM 來源參數，不包含工具輸入，也沒有新增追蹤腳本。
 
-全站中英文改用用途、操作與限制的直接說明。65 個工具各自提供介紹與三個操作步驟，不再產生共用操作模板。新增內容請參考 [文案準則](docs/VOICE.md)。
+全站中英文改用用途、操作與限制的直接說明。82 個工具各自提供介紹與三個操作步驟，不再產生共用操作模板。新增內容請參考 [文案準則](docs/VOICE.md)。
 
 重建向量與手機圖示（需先安裝 Playwright Chromium）：
 

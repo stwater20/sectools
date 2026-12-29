@@ -37,7 +37,8 @@ export function HandoffReceiver({ slug }: { slug: string }) {
         setNotice(t("已載入你拖放的檔案 {0}。", handoff.file.name));
         return;
       }
-      const field = root.querySelector<HTMLInputElement | HTMLTextAreaElement>(textField);
+      const selector = slug === "flag-checker" ? "textarea" : slug === "recipe-chain" ? ".recipe-input-pane textarea" : textField;
+      const field = root.querySelector<HTMLInputElement | HTMLTextAreaElement>(selector);
       if (!field || handoff.text === undefined) return;
       setNativeValue(field, handoff.text);
       field.focus();

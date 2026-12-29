@@ -96,6 +96,12 @@ export function ToolPage({ slug, locale }: { slug: string; locale: Locale }) {
     },
   ];
 
+  const inputLimits: Record<string, string> = {
+    "flag-checker": locale === "en" ? "UTF-8 · Up to 4096 bytes" : "UTF-8 · 上限 4096 位元組",
+    "file-diff": locale === "en" ? "Up to 10 MB per file" : "每個檔案上限 10 MB",
+    "recipe-chain": locale === "en" ? "Local processing · Files up to 10 MB · Recipes saved only on request" : "本機運算 · 檔案上限 10 MB · 配方按儲存才保留",
+  };
+
   return (
     <div className={`page-shell tool-page ${everyday ? "daily-page" : ""} ${slug === "recipe-chain" ? "recipe-page" : ""}`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />
@@ -123,7 +129,7 @@ export function ToolPage({ slug, locale }: { slug: string; locale: Locale }) {
           </div>
         </section>
         <section className="container workbench-wrap" aria-label={format(strings.workbenchLabel, tool.name)}>
-          <div className="workbench-header"><span>WORKBENCH</span><p>{slug === "recipe-chain" ? (locale === "en" ? "Local processing · Files up to 10 MB · Recipes saved only on request" : "本機運算 · 檔案上限 10 MB · 配方按儲存才保留") : strings.workbenchMeta}</p></div>
+          <div className="workbench-header"><span>WORKBENCH</span><p>{inputLimits[slug] ?? strings.workbenchMeta}</p></div>
           <div className="workbench"><LocaleProvider locale={locale}><HandoffReceiver slug={tool.slug} /><ToolWorkbench slug={tool.slug} /></LocaleProvider></div>
         </section>
         <section className="container tool-docs" aria-label={format(strings.howTo, tool.name)}>

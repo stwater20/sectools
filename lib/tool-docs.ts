@@ -15,6 +15,24 @@ export function docText(value: Text, locale: Locale) {
 }
 
 export const toolDocs: Record<string, ToolDoc> = {
+  "flag-checker": {
+    example: { input: "flag{demo} + U+000A", output: "outer-space, invisible · 0x0A", note: {
+      zh: "範例在右括號後多一個換行，從 0 算起位於第 10 個位元組。", en: "The extra newline after the closing brace starts at byte offset 10, counting from zero.",
+    } },
+    pitfalls: {
+      zh: ["前綴區分大小寫。", "非 ASCII 字元可能是題目刻意安排，先核對再修改。", "格式符合仍可能答錯，請依主辦方的判定為準。"],
+      en: ["Prefixes are case-sensitive.", "Non-ASCII characters may be intentional. Verify before editing.", "A matching format does not establish a correct answer."],
+    },
+  },
+  "file-diff": {
+    example: { input: "A   41 42 43 44\nB   41 58 43 44 45", output: "[1, 2)   [4, 5)", note: {
+      zh: "位移 1 的 42 變成 58，檔尾位移 4 多了 45。範圍含起點、不含終點。", en: "Offset 1 changed from 42 to 58, and 45 was appended at offset 4. Ends are exclusive.",
+    } },
+    pitfalls: {
+      zh: ["插入一個位元組可能讓後續位置都不相同。", "較短檔案的缺值與 00 不同。", "統計涵蓋整份檔案，清單只保留前 64 個區段。"],
+      en: ["An insertion can shift every following byte.", "A missing byte differs from 00.", "Counts cover both files in full. Only the first 64 ranges are listed."],
+    },
+  },
   "hash-generator": {
     example: { input: "hello", output: "SHA-1   aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d\nSHA-256 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824", note: { zh: "只要多一個換行，兩個雜湊都會完全不同。", en: "Add a single trailing newline and both digests change completely." } },
     pitfalls: {

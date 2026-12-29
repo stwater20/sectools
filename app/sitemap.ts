@@ -14,6 +14,7 @@ type Entry = { path: string; changeFrequency: MetadataRoute.Sitemap[number]["cha
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages: Entry[] = [
     { path: "/", changeFrequency: "weekly", priority: 1 },
+    { path: "/ai/", changeFrequency: "monthly", priority: 0.8 },
     ...categories.map((category) => ({ path: `/categories/${category.slug}/`, changeFrequency: "weekly" as const, priority: 0.8 })),
     ...toolCatalog.map((tool) => ({ path: `/${tool.slug}/`, changeFrequency: "monthly" as const, priority: tool.featured ? 0.8 : 0.7 })),
     { path: "/guides/", changeFrequency: "weekly", priority: 0.7 },

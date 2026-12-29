@@ -51,6 +51,10 @@ export function detectInput(input: string, limit = 5): Suggestion[] {
   const singleLine = !/\n/.test(value);
   const compact = value.replace(/\s/g, "");
 
+  if (/^(?:flag|[a-z0-9_.-]{0,61}ctf)\{[^{}]*\}$/i.test(value)) {
+    add("flag-checker", 100, reason("檢查 Flag 格式與隱藏字元", "Check flag format and invisible characters"));
+  }
+
   // Structured formats with unmistakable shapes.
   if (/^eyJ[\w-]*\.eyJ[\w-]*\.[\w-]*$/.test(compact)) {
     add("jwt-decoder", 100, reason("JWT（三段 Base64URL，以 eyJ 開頭）", "A JWT (three Base64URL parts starting with eyJ)"));

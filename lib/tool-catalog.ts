@@ -112,6 +112,26 @@ export function categoryOf(tool: ToolDefinition) {
 
 export const toolCatalog: ToolDefinition[] = [
   {
+    slug: "flag-checker", name: "CTF Flag 格式檢查", englishName: "CTF Flag Format Checker",
+    description: "送出前檢查前綴、括號、零寬字元和多餘換行，標出 UTF-8 位元組位置。",
+    category: "CTF 工具", icon: "{✓}", tags: ["flag", "format", "ctf", "unicode", "zero width", "零寬", "隱藏字元", "ai"], status: "new",
+    guide: {
+      intro: "題目要求 flag{…}，複製後卻一直被退回？先比對大小寫、空白與看不見的字元。工具只檢查格式，不會向比賽平台送出答案。",
+      steps: ["填入主辦方指定的前綴，省略大括號。", "貼上完整候選字串，檢查標記的字元和位置。", "核對賽規後再決定是否修正。若允許 AI 協助，可複製不含答案的摘要。"],
+      useCases: ["找出從終端機多複製的換行。", "辨識文件或聊天軟體插入的零寬空白。", "核對自訂前綴和大小寫。"],
+    },
+  },
+  {
+    slug: "file-diff", name: "二進位檔案比對", englishName: "Binary File Diff",
+    description: "逐位元組比較兩個檔案，列出不同區段、起始偏移與十六進位內容。",
+    category: "CTF 工具", icon: "A/B", tags: ["file", "diff", "hex", "offset", "compare", "ctf", "鑑識", "差異", "比對", "ai"], status: "new",
+    guide: {
+      intro: "想確認一個轉檔步驟到底改了哪些資料？把兩份檔案放進瀏覽器，在同一個偏移位置比對內容。每個檔案上限 10 MB。",
+      steps: ["選擇原始檔 A 和要比較的檔案 B。", "從第一個差異位移開始閱讀十六進位預覽。", "展開摘要確認範圍。複製的 JSON 只包含大小、統計與位置。"],
+      useCases: ["核對檔頭是否改動。", "找出附加在檔尾的資料從哪裡開始。", "確認匯出與重新匯入的內容完全相同。"],
+    },
+  },
+  {
     slug: "hash-generator",
     name: "雜湊產生器",
     englishName: "Hash Generator",

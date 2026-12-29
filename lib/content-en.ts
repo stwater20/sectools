@@ -63,6 +63,18 @@ export const categoriesEn: Record<string, { name: string; title: string; summary
 };
 
 export const toolsEn: Record<string, ToolCopy> = {
+  "flag-checker": {
+    description: "Check a CTF flag for the expected prefix, braces, zero-width characters and trailing newlines.",
+    intro: "Inspect a candidate before submission. Locate formatting issues by code point and UTF-8 byte offset. Only the event platform can validate the answer.",
+    steps: ["Enter the expected prefix without braces.", "Paste the full candidate and review each highlighted character.", "Check the rules before sharing the summary. It omits the candidate."],
+    useCases: ["Locate a newline copied from a terminal.", "Spot invisible characters inserted by a chat client.", "Verify the capitalization of a custom prefix."],
+  },
+  "file-diff": {
+    description: "Compare two files byte by byte and inspect changed ranges, offsets and hex previews locally.",
+    intro: "Check exactly which bytes a conversion changed. Each file can be up to 10 MB. The comparison uses fixed offsets and includes any extra bytes at the end.",
+    steps: ["Choose the original A and the comparison file B.", "Read the first changed offset and inspect both previews.", "Review the JSON report before sharing the sizes, counts and offsets."],
+    useCases: ["Check a file header for changes.", "Locate data appended to the end of a file.", "Verify a round trip preserved every byte."],
+  },
 "countdown-timer": {
   "description": "Set an exam or activity timer with a fullscreen display.",
   "intro": "Set a duration or an end time today. Sound is off by default. Keep the device and screen awake during use.",

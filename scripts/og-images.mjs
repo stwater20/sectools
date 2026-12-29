@@ -63,8 +63,8 @@ h1{margin-top:22px;font-weight:900;font-size:${size}px;line-height:1.12;letter-s
 }
 
 const jobs = [
-  { file: "og.jpg", slug: "home", html: page({ locale: "zh", kicker: `${toolCatalog.length} 個工具`, title: "資安工具箱", subtitle: "Security Toolkit", description: "解碼、分析、CTF 練習，還有計時與抽籤。", icon: "brand", url: "tools.sectools.tw" }) },
-  { file: "og-en.jpg", slug: "home", html: page({ locale: "en", kicker: `${toolCatalog.length} tools`, title: "Security Toolkit", description: "Decode data, inspect files, practice CTFs or set a timer.", icon: "brand", url: "tools.sectools.tw/en/" }) },
+  { file: "og.jpg", slug: "home", html: page({ locale: "zh", kicker: `${toolCatalog.length} 個工具`, title: "資安工具箱", subtitle: "Security Toolkit", description: "解碼、檔案比對與 CTF 練習，在瀏覽器本機完成。", icon: "brand", url: "tools.sectools.tw" }) },
+  { file: "og-en.jpg", slug: "home", html: page({ locale: "en", kicker: `${toolCatalog.length} tools`, title: "Security Toolkit", description: "Decode data, compare files and practice CTFs in your browser.", icon: "brand", url: "tools.sectools.tw/en/" }) },
 ];
 for (const tool of toolCatalog) {
   const category = categories.find((item) => item.name === tool.category);

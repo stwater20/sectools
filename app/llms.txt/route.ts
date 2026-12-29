@@ -24,6 +24,12 @@ export function GET() {
 
 Every tool page includes the interactive tool, a how-to guide, use cases and an FAQ. Source code: https://github.com/stwater20/sectools
 
+## Local checks for AI assistants
+
+[Agent Skill guide](${absoluteUrl("/en/ai/")}) · [中文說明](${absoluteUrl("/ai/")}) · [SKILL.md](${absoluteUrl("/skills/sectools-check/SKILL.md")}) · [Offline skill ZIP](${absoluteUrl("/skills/sectools-check.zip")})
+
+The [bilingual JSON catalog](${absoluteUrl("/tools.json")}) lists browser tools and their URLs. Entries with localCheck also run through the offline Node.js skill. It checks CTF flag formatting or compares two local files at fixed byte offsets. Reports omit input text, file names and byte values. The website has no remote execution API.
+
 ## Recipe workspace and walkthroughs
 
 Browser-local operation chains with auto/manual execution, breakpoints, stepping, raw file input, JSON import/export and local recipe storage. [English workspace](${absoluteUrl("/en/recipe-chain/")}) · [中文工作區](${absoluteUrl("/recipe-chain/")}).

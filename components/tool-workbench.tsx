@@ -1,5 +1,8 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { setHandoff } from "@/lib/handoff";
+import { localePath } from "@/lib/i18n";
 import { useLocale, useT } from "@/components/locale";
 import { useMemo, useState } from "react";
 import { CopyButton, ErrorNotice, FileDropField, TextArea } from "@/components/tool-ui";
@@ -63,6 +66,8 @@ import dynamic from "next/dynamic";
 
 // Each tool family loads as its own chunk, so a tool page only downloads the code it needs.
 // Components still render on the server, so the static HTML keeps the full workbench.
+const FlagChecker = dynamic(() => import("@/components/local-checks").then((module) => module.FlagChecker));
+const FileDiff = dynamic(() => import("@/components/local-checks").then((module) => module.FileDiff));
 const JsonTool = dynamic(() => import("@/components/dev-tools").then((module) => module.JsonTool));
 const MailRecordTool = dynamic(() => import("@/components/dev-tools").then((module) => module.MailRecordTool));
 const RegexTool = dynamic(() => import("@/components/dev-tools").then((module) => module.RegexTool));
@@ -107,7 +112,10 @@ function DnsRecordList({ title, records }: { title: string; records: DnsRecord[]
   return <section className="dns-record-section"><div><strong>{title}</strong><span>{records.length} RECORDS</span></div><ol>{records.map((record, index) => <li key={`${record.name}-${record.type}-${index}`}><code>{record.name}</code><strong>{record.type}</strong><span>{record.className} · TTL {record.ttl}</span><code>{record.data || "(empty)"}</code></li>)}</ol></section>;
 }
 
-function CodecTool({ mode }: { mode: "base64" | "url" }) { const t = useT();
+function CodecTool({ mode }: { mode: "base64" | "url" }) {
+  const t = useT();
+  const locale = useLocale();
+  const router = useRouter();
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
   const [error, setError] = useState("");
@@ -133,7 +141,13 @@ function CodecTool({ mode }: { mode: "base64" | "url" }) { const t = useT();
       </div>
       <div>
         <TextArea label={t("結果")} value={output} onChange={setOutput} placeholder={t("結果會顯示在這裡")} />
-        <CopyButton value={output} />
+        <div className="button-row">
+          <CopyButton value={output} />
+          <button type="button" className="secondary-button" disabled={!output} onClick={() => {
+            setHandoff({ slug: "recipe-chain", text: output });
+            router.push(localePath(locale, "/recipe-chain/"));
+          }}>{locale === "en" ? "Open in recipe workspace" : "送到配方工作區"}</button>
+        </div>
       </div>
     </div>
   );
@@ -560,6 +574,8 @@ function PcapSummaryAnalyzerTool() { const t = useT();
 
 export function ToolWorkbench({ slug }: { slug: string }) {
   switch (slug) {
+    case "flag-checker": return <FlagChecker />;
+    case "file-diff": return <FileDiff />;
     case "base64-codec": return <CodecTool mode="base64" />;
     case "url-codec": return <CodecTool mode="url" />;
     case "hash-generator": return <HashTool />;

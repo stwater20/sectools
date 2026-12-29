@@ -39,7 +39,7 @@ export function CommandPalette({ tools, locale, strings }: { tools: ToolSummary[
 
   function openDetected() {
     if (!detected) return;
-    if (!noPrefill.has(detected.tool.slug)) setHandoff({ slug: detected.tool.slug, text: query.trim(), action: detected.suggestion.action });
+    if (!noPrefill.has(detected.tool.slug)) setHandoff({ slug: detected.tool.slug, text: detected.tool.slug === "flag-checker" ? query : query.trim(), action: detected.suggestion.action });
     dialogRef.current?.close();
     router.push(localePath(locale, `/${detected.tool.slug}/`));
   }

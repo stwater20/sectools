@@ -64,6 +64,25 @@ async function has(p, text) {
 }
 
 const specs = {
+  "flag-checker": async (p) => {
+    await ta(p).fill("flag{private\u200btest}\n");
+    await has(p, "U+200B");
+    const summary = JSON.parse(await p.locator(".workbench details pre").first().textContent());
+    assert.equal(summary.positions[0].byteOffset, 12);
+    assert.ok(!JSON.stringify(summary).includes("private"));
+    await ta(p).fill("flag{valid}");
+    await has(p, localeOf(p) === "en" ? "Format matches" : "格式符合");
+  },
+  "file-diff": async (p) => {
+    const files = p.locator(".workbench input[type=file]");
+    for (const [i, value] of ["ABCD", "AXCDE"].entries()) {
+      await files.nth(i).setInputFiles({ name: "personal" + i + ".txt", mimeType: "text/plain", buffer: Buffer.from(value) });
+    }
+    await has(p, "0x04");
+    const summary = JSON.parse(await p.locator(".workbench details pre").first().textContent());
+    assert.equal(summary.changedBytes, 2);
+    assert.ok(!JSON.stringify(summary).includes("personal"));
+  },
   "countdown-timer": async (p) => {
     const en = localeOf(p) === "en";
     const button = (zh, english) => p.locator(".workbench").getByRole("button", { name: en ? english : zh, exact: true });
@@ -374,6 +393,40 @@ await check("fullscreen fallback stays above floating overlays and exits cleanly
 
 // --- Site navigation, search, and preferences ---
 const page = await ctx.newPage();
+await check("agent discovery links cover the catalog and the two local checks", async () => {
+  const directory = await (await page.request.get(B + "/tools.json")).json();
+  assert.equal(directory.remoteExecution, false);
+  assert.deepEqual(directory.tools.map(tool => tool.slug), toolCatalog.map(tool => tool.slug));
+  assert.deepEqual(directory.tools.filter(tool => tool.localCheck).map(tool => tool.localCheck.mode).sort(), ["diff", "flag"]);
+  const skill = await page.request.get(B + "/skills/sectools-check.zip");
+  assert.equal(skill.status(), 200);
+  assert.ok((await skill.body()).includes("sectools-check/SKILL.md"));
+  for (const prefix of ["", "/en"]) {
+    await page.goto(B + prefix + "/ai/");
+    assert.equal(await page.locator("main a[download]").count(), 1);
+    assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://tools.sectools.tw" + prefix + "/ai/");
+  }
+});
+await check("flag handoff preserves whitespace and avoids URL history", async () => {
+  await page.goto(B, { waitUntil: "networkidle" });
+  await page.fill("#tool-search", "flag{private}");
+  await page.locator(".search-detected").waitFor();
+  assert.ok(!page.url().includes("private"));
+  await page.fill("#tool-search", "");
+  await page.fill("#smart-paste-input", "flag{demo}\n");
+  await page.locator(".smart-paste__results button").first().click();
+  await page.waitForURL("**/flag-checker/");
+  await has(page, "U+000A");
+});
+await check("codec results continue in the recipe workspace without URL data", async () => {
+  await page.goto(B + "/base64-codec/", { waitUntil: "networkidle" });
+  await ta(page).fill("demo");
+  await click(page, "編碼");
+  await click(page, "送到配方工作區");
+  await page.waitForURL("**/recipe-chain/");
+  await page.waitForFunction(() => document.querySelector(".recipe-input-pane textarea")?.value === "ZGVtbw==");
+  assert.ok(!page.url().includes("ZGVtbw"));
+});
 await check("glass navigation retains backdrop blur in the production CSS", async () => {
   await page.goto(B);
   const blur = await page.locator(".site-header").evaluate((el) => getComputedStyle(el).backdropFilter);
